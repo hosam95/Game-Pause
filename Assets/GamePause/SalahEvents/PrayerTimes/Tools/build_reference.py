@@ -65,6 +65,9 @@ SETTINGS = [
     {"preset": "UmmAlQura", "parameters": {"fajr_angle": 17}},
     {"preset": "UmmAlQura", "night_rule": "SeventhOfNight"},
     {"preset": "Karachi", "night_rule": "MiddleOfNight", "parameters": {"asr_school": "hanafi"}, "minutes": {"dhuhr": 3}},
+    {"polar": "diyanet", "parameters": {"fajr_angle": 12, "isha_angle": 12, "asr_school": "hanafi"}},
+    {"polar": "diyanet", "night_rule": "SeventhOfNight"},
+    {"polar": "diyanet", "night_rule": "AngleBased", "parameters": {"isha_interval_min": 100}},
 ]
 SETTINGS_CITIES = (
     "ID/bandung", "BE/bruxelles-brussels", "NO/oslo", "NO/troms", "FI/helsinki-helsingfors", "GB/birmingham", "PK/karachi",
@@ -145,9 +148,7 @@ class Reference:
 
     @staticmethod
     def night_rule(name, p):
-        if name == "AngleBased":
-            return None
-        rule, value = {"SeventhOfNight": ("night_share", 1 / 7), "MiddleOfNight": ("night_share", 0.5),
+        rule, value = {"AngleBased": ("angle_based", None), "SeventhOfNight": ("night_share", 1 / 7), "MiddleOfNight": ("night_share", 0.5),
                        "NightFractionAt45": ("ref_share", 45), "None": ("ref_share", 45)}[name]
         out = {"fajr": {"rule": rule, "value": value, "angle": p["fajr_angle"]}}
         if p.get("isha_interval_min") is None:

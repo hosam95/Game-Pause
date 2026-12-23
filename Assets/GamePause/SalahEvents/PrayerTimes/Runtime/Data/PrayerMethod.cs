@@ -55,6 +55,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Prayers whose value the user changed: from the plain values, beside the whole-day calendar of the others.</summary>
         public List<PrayerType> OutsideCalendar = new List<PrayerType>();
 
+        /// <summary>Prayers that the user changed, by a value or a night rule. They stay beside a polar rule that is a calendar.</summary>
+        public List<PrayerType> Changed = new List<PrayerType>();
+
+        /// <summary>The user's own night rule, if any.</summary>
+        public NightRules UserNight;
+
         /// <summary>Fajr and Isha where nights are short; null limits both to angle/60 of the night.</summary>
         public NightRules Night;
 
@@ -83,6 +89,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             copy.Offsets = (double[])Offsets.Clone();
             copy.Ramadan = new List<RamadanChange>(Ramadan);
             copy.OutsideCalendar = new List<PrayerType>(OutsideCalendar);
+            copy.Changed = new List<PrayerType>(Changed);
             copy.Habits = new Dictionary<PrayerType, List<AdhanHabit>>(Habits);
             return copy;
         }

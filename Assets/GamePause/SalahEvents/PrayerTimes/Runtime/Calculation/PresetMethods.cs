@@ -7,7 +7,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
     /// <summary>Turns the ten presets, and the choices that belong to them, into methods of the one calculator.</summary>
     internal static class PresetMethods
     {
-        private const double RamadanIshaMinutes = 120; // Umm al-Qura
+        private const double UmmAlQuraIshaMinutes = 90, UmmAlQuraRamadanIshaMinutes = 120;
 
         public static bool IsShia(CalculationMethod preset) => preset == CalculationMethod.Tehran || preset == CalculationMethod.Qom;
 
@@ -25,7 +25,11 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 MaghribIsNeverLimited = true,
                 CombinesIshaPastFajr = true
             };
-            if (preset == CalculationMethod.UmmAlQura) method.Ramadan.Add(new RamadanChange { IshaMinutes = RamadanIshaMinutes });
+            // Not when the caller gave another Isha: that one counts in Ramadan too.
+            if (preset == CalculationMethod.UmmAlQura && method.IshaMinutes == UmmAlQuraIshaMinutes)
+            {
+                method.Ramadan.Add(new RamadanChange { IshaMinutes = UmmAlQuraRamadanIshaMinutes });
+            }
             method.Night = CreateNightRules(nightRule, method, nearestPlaceForMissingAngles);
             return method;
         }

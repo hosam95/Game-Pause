@@ -646,6 +646,30 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             }
         }
 
+        // events.from_release with "polar": "diyanet": what the user changed stays, where the sun rises and sets.
+        [Test]
+        public void Polar_Diyanet_KeepsWhatTheUserChanged()
+        {
+            Assert.AreEqual("03:00 05:39 11:56 14:38 18:04 20:23", Times(3, 20, new PrayerSettings()));
+            Assert.AreEqual("03:28 05:39 11:56 14:38 18:04 20:23", Times(3, 20, new PrayerSettings { FajrAngle = 12 }));
+            Assert.AreEqual("03:28 05:39 11:56 15:23 18:04 20:17",
+                Times(3, 20, new PrayerSettings { FajrAngle = 12, IshaAngle = 12, Asr = AsrJuristicMethod.Hanafi }));
+            Assert.AreEqual("04:04 05:39 11:56 14:38 18:04 19:41", Times(3, 20, new PrayerSettings { NightRule = HighLatitudeRule.SeventhOfNight }));
+            Assert.AreEqual("02:37 05:39 11:56 14:38 18:04 20:56", Times(3, 20, new PrayerSettings { NightRule = HighLatitudeRule.AngleBased }));
+
+            const string midnightSun = "02:18 03:20 12:50 18:01 22:20 23:16";
+            Assert.AreEqual(midnightSun, Times(6, 21, new PrayerSettings()));
+            Assert.AreEqual(midnightSun, Times(6, 21, new PrayerSettings { FajrAngle = 12, Asr = AsrJuristicMethod.Hanafi }));
+
+            string Times(int month, int dayOfMonth, PrayerSettings settings)
+            {
+                settings.PolarRule = PolarEstimationRule.Diyanet;
+                PrayerDay day = new CityPrayerCalculator(_database, settings)
+                    .Calculate(new DateTime(2027, month, dayOfMonth), _database.PlaceOf(_database.FindCity("NO/troms")));
+                return string.Join(" ", Enumerable.Range(0, 6).Select(i => day.GetLocalAdhan((PrayerType)i).ToString("HH:mm")));
+            }
+        }
+
         // Oulu's Maghrib has an angle of its own, which the angle/60 limit cuts short in June.
         [Test]
         public void Default_LimitedMaghribIsFlagged()

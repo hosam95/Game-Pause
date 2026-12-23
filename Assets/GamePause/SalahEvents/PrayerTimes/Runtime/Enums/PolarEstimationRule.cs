@@ -33,7 +33,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         ShortDays = 4,
 
         /// <summary>
-        /// Diyanet's calendar all year from latitude 66°; no day or night is shorter than five hours.
+        /// Diyanet's calendar all year from latitude 66°, and further south on days without sunrise or sunset; no day or night is
+        /// shorter than five hours. Values and a night rule set in <see cref="Data.PrayerSettings"/> stay where
+        /// the sun rises and sets; <see cref="PrayerTimeCalculator"/> takes all six times from the calendar.
         /// Diyanet and the European Council for Fatwa and Research.
         /// </summary>
         Diyanet = 5

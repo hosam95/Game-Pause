@@ -101,11 +101,11 @@ Its `DECISIONS.md` has the evidence for every method.
 ### Checked against the Python reference
 
 `Tools/build_reference.py` runs the dataset's own Python code and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
-compares the calculator with it. The code is release 1.0.1 with its corrections D-176 to D-182. They change default times only
+compares the calculator with it. The code is release 1.0.1 with its corrections D-176 to D-184. They change default times only
 in seven Russian cities, on a few days next to the polar days, and in Dakar, where Asr is a minute later on about 11 days a year.
-All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
-match to the minute, except 41 days with polar rules at made-up places, where Python gives times out of order (36; the other
-four times match) or fails (5). The calculator gives six times in order there too.
+All 36,401 days (every city, every method through a year, polar rules, user settings; 2027–2036)
+match to the minute, except 36 days with polar rules at made-up places, where Python gives Fajr or sunrise out of order
+(the other four times match). The calculator gives six times in order there too.
 
 Where the calculator differs from Python on purpose:
 
@@ -161,7 +161,7 @@ The user, or a preset, can choose a `HighLatitudeRule` instead:
 | `ReferenceLatitude` (default) | Days without sunrise or sunset | Latitude 45° on the same longitude | Islamic Fiqh Council (MWL), 9th session, 1406 AH, decree 8. The decree gives no dates; that it covers only these days is our reading. |
 | `NearestNormalLatitude` | The same days | The nearest latitude (not below 45°) with dawn, sunrise, sunset and nightfall | Saudi Council of Senior Scholars, [decision 61](https://binbaz.org.sa/fatwas/12038/x). Searching whole degrees on the same longitude is our simplification. |
 | `Egypt` | Also days under 6 or over 18 hours | The local Fajr, then the intervals between Mecca's prayers | Dar al-Ifta of Egypt, [fatwa 2347](https://www.dar-alifta.org/ar/fatwa/details/12366/x). Where there is no local dawn the fatwa is silent; 45° gives it (*provisional*). |
-| `Diyanet` | All year from 66° | Diyanet's calendar: no day or night under five hours | Diyanet and the European Council for Fatwa and Research, [final declaration](https://kurul.diyanet.gov.tr/tr/duyuru/final-declaration-of-the-international-congress-for-prayer/0193c03a-b64f-7d90-fa67-7ea9abc7410d) |
+| `Diyanet` | All year from 66°; further south on days without sunrise or sunset | Diyanet's calendar: no day or night under five hours. What the user changed in `PrayerSettings` stays where the sun rises and sets; `PrayerTimeCalculator` takes all six times from the calendar | Diyanet and the European Council for Fatwa and Research, [final declaration](https://kurul.diyanet.gov.tr/tr/duyuru/final-declaration-of-the-international-congress-for-prayer/0193c03a-b64f-7d90-fa67-7ea9abc7410d) |
 | `ShortDays` | Also days under 6 or over 18 hours, from 66° | Latitude 45° | A combination of ours, **no body's rule** (*provisional*). It fits Murmansk's timetable best. |
 
 In Tromsø the joint Norwegian timetable has its own polar days, so they are used unless the user chooses a rule.
@@ -170,13 +170,16 @@ In Tromsø the joint Norwegian timetable has its own polar days, so they are use
 **Other rules**
 
 - **Fixed-interval Isha (Umm Al-Qura's 90/120 min) that would fall after Fajr:** combined with Maghrib.
-  Source: European Council for Fatwa and Research.
+  Source: European Council for Fatwa and Research, read only in secondary reports (*provisional* for this exact case).
+- **A preset is plain angles.** In Saudi Arabia, Singapore and Russia the city's own method is closer to the printed timetable: it has the
+  calendar's rounding, its margins of a minute or two and, in Russia, about 18° for Fajr instead of the preset's 16°.
 - **Isha before Maghrib:** never allowed; such an Isha is moved to Maghrib.
 - **Precaution minutes:** the MWL decree's ±2 minutes are not applied by default, because they move
   results away from the published timetables (MWL within ±1 min fell from 90.3% to 19.0%).
   Use `PrayerTimeAdjustments` to apply them.
 
-**Shia methods (the presets Tehran and Qom):** for these, `ShiaMarja` gives the polar rule, unless the user chooses one. Maghrib is always the local astronomical time.
+**Shia methods (the presets Tehran and Qom):** for these, `ShiaMarja` gives the polar rule. A `PolarRule` in
+`PrayerSettings` wins over it; `PrayerTimeCalculator` ignores its polar rule for these two. Maghrib is the local astronomical time, never shortened.
 
 | `ShiaMarja` | Polar day/night | Source |
 |---|---|---|
@@ -184,8 +187,11 @@ In Tromsø the joint Norwegian timetable has its own polar days, so they are use
 | `Sistani` | Nearest latitude on the same meridian with a day and night within 24 h | Minhaj al-Ṣāliḥīn 1/469, m. 88 (obligatory precaution) |
 | `Makarem` | Temperate regions on the same meridian, taken as 45° (*provisional*) | Istiftāʾāt Jadīd 2/73, q. 139 |
 
-When twilight never ends but the sun rises and sets, none of these rulings address Fajr/Isha, so
-the general `HighLatitudeRule` is used there (*provisional*).
+When twilight never ends but the sun rises and sets, the general `HighLatitudeRule` is used for Fajr and Isha (*provisional*).
+For short nights Sistani says: Maghrib and Isha after sunset, Fajr shortly before sunrise
+([9080](https://www.sistani.org/arabic/qa/0268/), [11604](https://www.sistani.org/arabic/qa/11604/)). He gives no minutes there.
+On fasting where it never gets dark: from when the light grows again ([23759](https://www.sistani.org/arabic/qa/23759/)). The calculator
+does not follow these yet. Where the sun does not reach Maghrib's angle, Maghrib takes the share of the night at 45° (*provisional*).
 
 **Known limits**
 

@@ -40,6 +40,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             {
                 method.Calendar = WholeDayCalendar.None; // it would hide the rule
                 method.Night = PresetMethods.CreateNightRules(settings.NightRule.Value, method, UsesNearestPlace(method));
+                method.UserNight = method.Night;
+                method.Changed.Add(PrayerType.Fajr);
+                if (method.IshaAngle.HasValue && !method.IshaMinutes.HasValue) method.Changed.Add(PrayerType.Isha);
             }
             if (!settings.UseMosqueHabits) method.Habits.Clear();
             return method;
@@ -78,6 +81,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
         /// <summary>The city's special rules for a prayer would hide the user's value. The other prayers keep theirs.</summary>
         private static void DropSpecialRules(PrayerMethod method, PrayerType prayer)
         {
+            method.Changed.Add(prayer);
             method.Habits.Remove(prayer);
             if (prayer == PrayerType.Isha) method.Ramadan.Clear();
             if (method.ActiveCalendar != WholeDayCalendar.None) method.OutsideCalendar.Add(prayer);

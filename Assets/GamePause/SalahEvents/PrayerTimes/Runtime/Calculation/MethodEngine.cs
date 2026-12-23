@@ -126,9 +126,14 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
         /// <summary>Puts the prayers whose value the user changed into the times of a whole-day calendar.</summary>
         private static void ApplyChangedValues(DayTimes times, PrayerMethod method, in PlaceDay day, bool isRamadan)
         {
-            if (method.OutsideCalendar.Count == 0) return;
-            DayTimes own = StartTimes(WithoutCalendar(method), day, isRamadan);
-            foreach (PrayerType prayer in method.OutsideCalendar)
+            Replace(times, method.OutsideCalendar, WithoutCalendar(method), day, isRamadan);
+        }
+
+        private static void Replace(DayTimes times, List<PrayerType> prayers, PrayerMethod method, in PlaceDay day, bool isRamadan)
+        {
+            if (prayers.Count == 0) return;
+            DayTimes own = StartTimes(method, day, isRamadan);
+            foreach (PrayerType prayer in prayers)
             {
                 times[prayer] = own[prayer];
                 times.Estimated[(int)prayer] = own.Estimated[(int)prayer];
@@ -199,6 +204,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 case PolarTimes.DiyanetCalendar:
                     times = DiyanetCalendar.Compute(day);
                     times.Sunset = times.Maghrib;
+                    if (SunTimes.Plain(day).HasSunriseAndSunset)
+                    {
+                        PrayerMethod own = WithoutCalendar(method);
+                        own.Night = method.UserNight;
+                        Replace(times, method.Changed, own, day, isRamadan);
+                    }
                     return times; // it follows the local sun and marks what it estimates
 
                 case PolarTimes.MeccaIntervals:

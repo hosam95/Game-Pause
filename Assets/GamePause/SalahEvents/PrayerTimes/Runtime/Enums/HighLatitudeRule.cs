@@ -2,7 +2,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
 {
     /// <summary>
     /// Rules for Fajr and Isha where the sun still rises and sets but twilight lasts too long
-    /// or never ends (roughly 48°–66°). Polar day or night is handled by <see cref="PolarEstimationRule"/>.
+    /// or never ends (from about 45° to 66°). Polar day or night is handled by <see cref="PolarEstimationRule"/>.
     /// </summary>
     public enum HighLatitudeRule
     {

@@ -229,6 +229,56 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.That(times.Isha, Is.EqualTo(new DateTime(2027, 6, 22, 1, 6, 0)).Within(30).Seconds, "00:52 at 45 degrees");
         }
 
+        [TestCase(2, 15, false)]
+        [TestCase(3, 20, true)]
+        public void Calculate_Diyanet_FlagsOnlyTheEstimatedTimes(int month, int dayOfMonth, bool twilightIsEstimated)
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, polarEstimationRule: PolarEstimationRule.Diyanet)
+                .Calculate(new DateTime(2027, month, dayOfMonth), Tromso);
+
+            foreach (PrayerType prayer in Enum.GetValues(typeof(PrayerType)))
+            {
+                bool twilight = prayer == PrayerType.Fajr || prayer == PrayerType.Isha;
+                Assert.AreEqual(twilight && twilightIsEstimated, times.IsEstimated(prayer), prayer.ToString());
+            }
+        }
+
+        // praycalc.compute at the first latitude, in steps of half a degree, that has a sunrise and sunset (67.1492);
+        // Maghrib without the angle/60 limit
+        [Test]
+        public void Calculate_QomWithSistani_PolarNightFollowsTheNearestDay()
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.Qom, shiaMarja: ShiaMarja.Sistani)
+                .Calculate(new DateTime(2027, 12, 21), Tromso);
+            double[] expected = { 341.010, 605.938, 642.093, 647.666, 776.659, 920.361 };
+
+            for (int i = 0; i < 6; i++)
+            {
+                Assert.AreEqual(expected[i], (times.Get((PrayerType)i) - new DateTime(2027, 12, 21)).TotalMinutes, 0.01, ((PrayerType)i).ToString());
+            }
+        }
+
+        // praycalc.compute's sunset and highlat.gap("ref_share", 45, ..., 4.5): on the 26th the sun just reaches 4.5 degrees.
+        [TestCase(26, 105.908)]
+        [TestCase(27, 12.522)]
+        public void Calculate_TehranReykjavik_MaghribWhereItsAngleIsNotReached(int dayOfMonth, double minutesAfterSunset)
+        {
+            DailyPrayerTimes tehran = new PrayerTimeCalculator(CalculationMethod.Tehran).Calculate(new DateTime(2027, 5, dayOfMonth), Reykjavik);
+            DailyPrayerTimes sunset = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague).Calculate(new DateTime(2027, 5, dayOfMonth), Reykjavik);
+
+            Assert.AreEqual(minutesAfterSunset, (tehran.Maghrib - sunset.Maghrib).TotalMinutes, 0.01);
+        }
+
+        [Test]
+        public void Calculate_Tehran_FollowsTheMarjaNotThePolarRule()
+        {
+            var date = new DateTime(2027, 11, 15);
+            var murmansk = new GeographicCoordinates(68.97, 33.08);
+
+            AssertEqualTimes(new PrayerTimeCalculator(CalculationMethod.Tehran, polarEstimationRule: PolarEstimationRule.ShortDays).Calculate(date, murmansk),
+                new PrayerTimeCalculator(CalculationMethod.Tehran).Calculate(date, murmansk));
+        }
+
         // 23:14 and 23:44 UTC the evening before, as in PrayerSettingsTests
         [TestCase(ShiaMarja.Sistani, -46)]
         [TestCase(ShiaMarja.Khamenei, -16)]
@@ -297,6 +347,19 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         }
 
         // ----- 10. Umm Al-Qura's fixed-interval Isha combined with Maghrib -----
+
+        // Isha joins Maghrib from the first day on which its minutes would pass the next Fajr.
+        [TestCase(6, 14, false, 90)]
+        [TestCase(6, 15, false, 0)]
+        [TestCase(6, 5, true, 120)]
+        [TestCase(6, 6, true, 0)]
+        public void Calculate_UmmAlQuraAt65_IshaJoinsMaghribOnceItPassesFajr(int month, int dayOfMonth, bool isRamadan, double expected)
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.UmmAlQura)
+                .Calculate(new DateTime(2027, month, dayOfMonth), new GeographicCoordinates(65, 0), isRamadan);
+
+            Assert.AreEqual(expected, (times.Isha - times.Maghrib).TotalMinutes, 0.01);
+        }
 
         [Test]
         public void Calculate_UmmAlQuraTromsoOnShortNight_IshaCombinedWithMaghrib()
