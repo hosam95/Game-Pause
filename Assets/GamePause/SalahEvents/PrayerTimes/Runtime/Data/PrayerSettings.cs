@@ -32,7 +32,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>The highest latitude a custom polar rule can take its times from: the sun rises and sets there all year.</summary>
         public const double MaxReferenceLatitude = 60;
 
-        /// <summary>Use the method of this listed city, such as "TR/istanbul", at the place itself.</summary>
+        /// <summary>
+        /// Use the method of this listed city, such as "TR/istanbul", at the place itself. In another country its mosques' fixed
+        /// clock times are left out, and those prayers are called when their time begins.
+        /// </summary>
         public string MethodCityId;
 
         /// <summary>Use a preset instead of a city's method. Wins over <see cref="MethodCityId"/>. Asr stays as in the place's city.</summary>

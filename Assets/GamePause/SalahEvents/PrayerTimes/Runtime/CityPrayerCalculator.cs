@@ -45,7 +45,7 @@ namespace GamePause.SalahEvents.PrayerTimes
             ValidationResult validation = CoordinatesValidator.Validate(place.Coordinates);
             if (!validation.IsValid) throw new ArgumentException(validation.GetErrorMessage(), nameof(place));
 
-            PrayerMethod method = SettingsApplier.Apply(place.City.Method, _settings, _database);
+            PrayerMethod method = SettingsApplier.Apply(place.City, _settings, _database);
             PolarRule polar = SettingsApplier.ResolvePolar(method, _database);
             bool isRamadan = _settings.IsRamadan(date);
             var day = new PlaceDay(date, place.Coordinates.Latitude, place.Coordinates.Longitude, place.Clock);

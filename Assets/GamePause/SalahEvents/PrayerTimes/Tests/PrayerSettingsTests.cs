@@ -37,7 +37,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
 
         private PrayerMethod Method(string city) => _database.FindCity(city).Method;
 
-        private PrayerMethod Apply(string city, PrayerSettings settings) => SettingsApplier.Apply(Method(city), settings, _database);
+        private PrayerMethod Apply(string city, PrayerSettings settings) => SettingsApplier.Apply(_database.FindCity(city), settings, _database);
 
         private PrayerDay Day(string city, DateTime date, PrayerSettings settings = null) =>
             new CityPrayerCalculator(_database, settings).Calculate(date, _database.PlaceOf(_database.FindCity(city)));
@@ -622,11 +622,26 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         [Test]
         public void MethodOfAFarCity_NoFixedAdhanBeforeItsTime()
         {
-            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { MethodCityId = "MU/port-louis" })
-                .Calculate(new DateTime(2027, 6, 21), _database.PlaceOf(_database.FindCity(Istanbul)));
+            PrayerPlace istanbul = _database.PlaceOf(_database.FindCity(Istanbul));
+            PrayerDay day = new CityPrayerCalculator(_database).Calculate(new DateTime(2027, 6, 21),
+                new PrayerPlace(_database.FindCity("MU/port-louis"), istanbul.Coordinates, istanbul.Clock));
 
             Assert.AreEqual("18:21", day.GetLocalAdhan(PrayerType.Asr).ToString("HH:mm"));
             Assert.AreEqual("22:43", day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
+        // Karachi calls Dhuhr at 13:00 in winter, 12:45 on Fridays, and Isha 15 minutes after it begins. The owner decided that only
+        // the clock times stay behind in another country.
+        [TestCase("IN/mumbai", false)]
+        [TestCase("PK/lahore", true)]
+        public void MethodCity_FixedClockTimesStayInTheirCountry(string place, bool atItsClockTime)
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { MethodCityId = Karachi })
+                .Calculate(new DateTime(2027, 1, 4), _database.PlaceOf(_database.FindCity(place)));
+
+            Assert.AreEqual(atItsClockTime, day.GetLocalAdhan(PrayerType.Dhuhr).ToString("HH:mm") == "13:00");
+            Assert.AreEqual(!atItsClockTime, day.Adhan.Dhuhr == day.Start.Dhuhr);
+            Assert.AreEqual(TimeSpan.FromMinutes(15), day.Adhan.Isha - day.Start.Isha);
         }
 
         // highlat.gap("ref_share"): Sistani and a custom nearest-place rule take the nearest latitude that has both, Khamenei 45.

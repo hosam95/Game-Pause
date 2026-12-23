@@ -67,6 +67,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>When the mosque calls at another time than the computed one, per prayer. The first that applies wins.</summary>
         public Dictionary<PrayerType, List<AdhanHabit>> Habits = new Dictionary<PrayerType, List<AdhanHabit>>();
 
+        /// <summary>A mosque's fixed clock times are left out: the method is used in another country than its city's.</summary>
+        public bool IgnoresFixedClocks;
+
         /// <summary>Name of a polar rule of the method file, or <see cref="PolarRule.Source"/>.</summary>
         public string Polar;
 

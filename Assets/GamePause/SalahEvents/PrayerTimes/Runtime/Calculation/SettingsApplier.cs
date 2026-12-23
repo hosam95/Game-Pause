@@ -11,12 +11,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
     /// </summary>
     internal static class SettingsApplier
     {
-        /// <param name="cityMethod">The method of the place's city. Never changed.</param>
+        /// <param name="placeCity">The city of the place. Never changed.</param>
         /// <param name="settings">Valid settings (<see cref="PrayerSettings.Validate"/>). Never changed.</param>
         /// <exception cref="ArgumentException">Thrown when the chosen city is not in the method file.</exception>
-        public static PrayerMethod Apply(PrayerMethod cityMethod, PrayerSettings settings, PrayerMethodDatabase database)
+        public static PrayerMethod Apply(PrayerCity placeCity, PrayerSettings settings, PrayerMethodDatabase database)
         {
-            PrayerMethod method = ChooseMethod(cityMethod, settings, database);
+            PrayerMethod method = ChooseMethod(placeCity, settings, database);
 
             if (settings.FajrAngle.HasValue)
             {
@@ -63,19 +63,21 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
         }
 
         /// <summary>A new method that the caller may change.</summary>
-        private static PrayerMethod ChooseMethod(PrayerMethod cityMethod, PrayerSettings settings, PrayerMethodDatabase database)
+        private static PrayerMethod ChooseMethod(PrayerCity placeCity, PrayerSettings settings, PrayerMethodDatabase database)
         {
             if (settings.Preset.HasValue)
             {
                 // A preset does not define the Asr school, so the city's stays.
                 CalculationMethod preset = settings.Preset.Value;
-                return PresetMethods.Create(preset, CalculationMethodFactory.Create(preset).Parameters, cityMethod.Asr,
+                return PresetMethods.Create(preset, CalculationMethodFactory.Create(preset).Parameters, placeCity.Method.Asr,
                     HighLatitudeRule.AngleBased, false);
             }
-            if (settings.MethodCityId == null) return cityMethod.Copy();
+            if (settings.MethodCityId == null) return placeCity.Method.Copy();
             PrayerCity city = database.FindCity(settings.MethodCityId) ??
                               throw new ArgumentException($"Unknown city: \"{settings.MethodCityId}\".", nameof(settings));
-            return city.Method.Copy();
+            PrayerMethod method = city.Method.Copy();
+            method.IgnoresFixedClocks = city.CountryCode != placeCity.CountryCode;
+            return method;
         }
 
         /// <summary>The city's special rules for a prayer would hide the user's value. The other prayers keep theirs.</summary>

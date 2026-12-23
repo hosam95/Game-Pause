@@ -68,7 +68,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 }
             }
 
-            DayTimes adhan = ApplyHabits(method.Habits, start, day.Date, isRamadan);
+            DayTimes adhan = ApplyHabits(method, start, day.Date, isRamadan);
             for (int i = 0; i < 6; i++) adhan[(PrayerType)i] += minutes?[i] ?? 0;
 
             KeepOrder(start);
@@ -301,16 +301,16 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
         }
 
         /// <summary>Every habit reads the times as they were before any habit, so their order does not matter.</summary>
-        private static DayTimes ApplyHabits(Dictionary<PrayerType, List<AdhanHabit>> habits, DayTimes start, DateTime date, bool isRamadan)
+        private static DayTimes ApplyHabits(PrayerMethod method, DayTimes start, DateTime date, bool isRamadan)
         {
             DayTimes adhan = start.Copy();
-            foreach (KeyValuePair<PrayerType, List<AdhanHabit>> pair in habits)
+            foreach (KeyValuePair<PrayerType, List<AdhanHabit>> pair in method.Habits)
             {
                 AdhanHabit habit = pair.Value.Find(x => x.Applies(date, isRamadan));
                 if (habit == null) continue;
                 if (habit.FixedClock.HasValue)
                 {
-                    if (!IsInItsTime(pair.Key, habit.FixedClock.Value, start)) continue;
+                    if (method.IgnoresFixedClocks || !IsInItsTime(pair.Key, habit.FixedClock.Value, start)) continue;
                     adhan[pair.Key] = habit.FixedClock.Value;
                     adhan.Estimated[(int)pair.Key] = false;
                     continue;

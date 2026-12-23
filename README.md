@@ -70,7 +70,7 @@ seasonal rules follow its own hemisphere, and Norway's calendar fits only Norway
 
 | Setting | Choices |
 |---|---|
-| `MethodCityId`, `Preset` | Another city's method, or one of the presets. A preset keeps the city's Asr school. |
+| `MethodCityId`, `Preset` | Another city's method (in another country without its mosques' fixed clock times), or one of the presets. A preset keeps the city's Asr school. |
 | `FajrAngle`, `IshaAngle`, `IshaMinutes`, `Asr` | Own values. Each replaces the city's special rules for that prayer, also in Ramadan; the other prayers keep theirs. |
 | `NightRule`, `PolarRule`, `CustomPolarRule` | See [High latitudes](#high-latitudes). A night rule also replaces a whole-day calendar. |
 | `ShiaMarja` | For the presets Tehran and Qom |
@@ -190,8 +190,9 @@ In Tromsø the joint Norwegian timetable has its own polar days, so they are use
 When twilight never ends but the sun rises and sets, the general `HighLatitudeRule` is used for Fajr and Isha (*provisional*).
 For short nights Sistani says: Maghrib and Isha after sunset, Fajr shortly before sunrise
 ([9080](https://www.sistani.org/arabic/qa/0268/), [11604](https://www.sistani.org/arabic/qa/11604/)). He gives no minutes there.
-On fasting where it never gets dark: from when the light grows again ([23759](https://www.sistani.org/arabic/qa/23759/)). The calculator
-does not follow these yet. Where the sun does not reach Maghrib's angle, Maghrib takes the share of the night at 45° (*provisional*).
+On fasting where it never gets dark: from when the light grows again ([23759](https://www.sistani.org/arabic/qa/23759/)). With the default
+`AngleBased`, Isha and Fajr take about a quarter of the night, so they come closer to sunset and sunrise as nights get shorter:
+in a night of three hours, about 45 minutes. We keep that, because no body gives minutes. Where the sun does not reach Maghrib's angle, Maghrib takes the share of the night at 45° (*provisional*).
 
 **Known limits**
 

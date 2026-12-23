@@ -65,8 +65,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         /// <summary>
         /// Spiritual Administration of Muslims of Russia.
         /// Fajr: 16°, Isha: 15°
-        /// Used in: calculators, without a published source from the board. Its 2026 tables fit about 18° and 15°, so in Russia
-        /// the city's own method is closer.
+        /// Used in: calculators. The Muslim Administration of the Moscow Region printed these angles for 2020
+        /// (dummo.ru/files/praytime2020.pdf), but the 2026 Moscow tables of the board named here fit about 18° and 15°, so in
+        /// Russia the city's own method is closer.
         /// </summary>
         Russia = 8,
         

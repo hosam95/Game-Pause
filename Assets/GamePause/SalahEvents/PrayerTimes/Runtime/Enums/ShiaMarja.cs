@@ -10,7 +10,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
     /// Where twilight never ends but the sun rises and sets, the general <see cref="HighLatitudeRule"/> is used for Fajr and
     /// Isha (provisional). Sistani's answers 9080 and 11604 (sistani.org) say for short nights: Maghrib and Isha after
     /// sunset, Fajr shortly before sunrise. Answer 23759, on fasting: where it never gets dark, from when the light grows again.
-    /// The calculator does not follow these yet.
+    /// They give no minutes for prayer. The default rule comes closer to sunset and sunrise as nights get shorter.
     /// </summary>
     public enum ShiaMarja
     {
