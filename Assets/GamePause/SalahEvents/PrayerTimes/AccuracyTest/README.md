@@ -196,10 +196,17 @@ From the C# engine with the World Prayer Methods sun formulas. The old column is
 
 ### Asr
 
-Every remaining difference is an Asr, and Asr is further from AlAdhan than before. The Python code of World Prayer Methods, which
-this engine follows to the minute, has the same differences. Its author found that AlAdhan's own two endpoints disagree on Asr, by
-about a minute. The largest differences (up to 12 min) are in Reykjavik in winter, where the shadow angle is very shallow; their
-exact cause was not found.
+Every remaining difference is an Asr, and Asr is further from AlAdhan than before. The evidence says that AlAdhan is the one that is
+off, so the formula stays as it is in World Prayer Methods:
+
+- **NASA/JPL agrees with this engine.** Against 1,272 records from the DE421 ephemeris (8 cities up to 63° N, both Asr schools, night
+  rule `None`), within ±1 min: Sunrise, Dhuhr, Asr and Maghrib 100%, Isha 99.1% (max 2), Fajr 98.7% (max 6). The file,
+  `prayer_times_dataset_jpl.json`, is on the branch `3-accuracy-test-more-data` and not in this folder yet.
+- **It is not a different definition of Asr.** The JPL file sets the shadow angle by the sun at noon, this engine by the sun at Asr.
+  In all these records that changes Asr by at most 0.4 min.
+- **AlAdhan's Asr fits an old position of the sun better.** With the sun of 24 hours earlier, 94.9% of its Asr times are within ±1 min;
+  with the sun at Asr, 85.3% (a simple formula, only for this comparison). That it uses an old position is our inference. It does not
+  explain the largest differences, up to 12 min in Reykjavik in winter, where the shadow angle is very shallow.
 
 ---
 
