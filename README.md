@@ -55,8 +55,8 @@ DateTime fajrBegins = day.Start.Fajr;                                    // when
 DateTime maghribLocal = day.GetLocalAdhan(PrayerType.Maghrib);           // clock time at the place
 ```
 
-`Adhan` and `Start` differ where mosques call later (or, seldom, earlier) than the time begins, for example at a fixed clock time. A fixed Dhuhr is never before
-its time, nor after Asr has begun.
+`Adhan` and `Start` differ where mosques call later (or, seldom, earlier) than the time begins, for example at a fixed clock time. A fixed clock time
+before the prayer's time, or after the next prayer has begun, is not used.
 
 **How sure a method is.** `place.City.Basis` says it. Show it to the user. 569 cities have a method checked against a local
 timetable (`OwnSource`), 1 has stated values (`Stated`), 635 use another source of their country (`SameCountry`), and 332
@@ -100,15 +100,16 @@ Its `DECISIONS.md` has the evidence for every method.
 
 ### Checked against the Python reference
 
-`Tools/build_reference.py` runs the dataset's own Python code (1.0.1 with its corrections D-176 to D-178, which change no default time) and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
-compares the calculator with it. All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
+`Tools/build_reference.py` runs the dataset's own Python code and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
+compares the calculator with it. The code is release 1.0.1 with its corrections D-176 to D-181. They change default times only
+in seven Russian cities, on a few days next to the polar days, and in Dakar, where Asr is a minute later on about 11 days a year.
+All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
 match to the minute, except 41 days with polar rules at made-up places, where Python gives times out of order (36; the other
 four times match) or fails (5). The calculator gives six times in order there too.
 
 Where the calculator differs from Python on purpose:
 
 - Fajr is never after sunrise, nor sunrise after Dhuhr. No listed city needs this with the default settings.
-- Diyanet's calendar has no jump of a day next to longitude 180. No listed city from latitude 44.5, where its summer rules begin, is that close.
 
 ## Prayer times by a preset
 
@@ -135,6 +136,7 @@ mosques' timetable where one was found. The kinds of rule in the method file:
 | Rule | What it does | Source |
 |---|---|---|
 | Angle-based | At most angle/60 of the night. Also the default where a city has no rule. | PrayTimes.org |
+| Angle | That angle alone, without a limit; where the sun does not reach it, angle/60 of the night | The city's timetable |
 | Share of the night, fixed minutes | At most that share, or that many minutes | The city's timetable |
 | Share at a reference latitude | The share of the night that the angle has at that latitude, usually 45° | Islamic Fiqh Council (MWL), 1406 AH, decree 8, region 2 |
 | Moonsighting | At most seasonal minutes; at most 1/7 of the night above 55° | Moonsighting Committee Worldwide |
@@ -147,7 +149,7 @@ The user, or a preset, can choose a `HighLatitudeRule` instead:
 | Rule | What it does | Source |
 |---|---|---|
 | `AngleBased` (default) | Limits Fajr/Isha to angle/60 of the night | PrayTimes.org; used by AlAdhan (our accuracy reference). No institutional ruling found. |
-| `NightFractionAt45` | Fajr/Isha take the same fraction of the night as at 45° on the same meridian | Islamic Fiqh Council (MWL), 9th session, Rajab 1406 AH, decree 8, region 2 |
+| `NightFractionAt45` | Where the sun does not reach the angle, Fajr/Isha take the same fraction of the night as at 45° on the same meridian | Islamic Fiqh Council (MWL), 9th session, Rajab 1406 AH, decree 8, region 2 |
 | `SeventhOfNight` | Limits Fajr/Isha to 1/7 of the night | Hanafi authorities (Ashraf Ali Thanwi, Ibn ʿĀbidīn); Moonsighting Committee |
 | `MiddleOfNight` | Limits Fajr/Isha to half the night | Bulghār practice reported by Ibn ʿĀbidīn / al-Marjānī. No institutional ruling found. |
 | `None` | No limit. An unreached Fajr or Isha takes the same fraction of the night as at 45°, or as at the nearest latitude that has both when the polar rule looks for the nearest place | As `NightFractionAt45` |
@@ -190,4 +192,6 @@ the general `HighLatitudeRule` is used there (*provisional*).
 - `GetLocalAdhan` and `GetLocalStart` are an hour off for a time before the clock change on the day of the change; the UTC times are right.
 - On very short nights a city's Isha can fall after the next day's Fajr, for example in Tromsø in mid-May with the rule
   `ReferenceLatitude`. No listed city does this with its default settings. We know of no ruling, so it stays as in the dataset.
-- `MiddleOfNight` places Isha and the next Fajr together at midnight. They can differ by up to 0.4 min.
+- Paris: with a `NightRule` of the user's own, Isha is 3 minutes early. The dataset has corrected this after release 1.0.1.
+- `MiddleOfNight` places Isha and the next Fajr together at midnight. They can differ by up to
+  0.6 min to latitude 65.5°, and by a few minutes next to the midnight sun.

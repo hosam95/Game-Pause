@@ -50,11 +50,15 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                         throw new ArgumentOutOfRangeException(nameof(rule), rule, null);
                 }
             }
-            return new NightRules
+            var rules = new NightRules
             {
                 Fajr = For(method.FajrAngle),
                 Isha = method.IshaMinutes.HasValue || !method.IshaAngle.HasValue ? null : For(method.IshaAngle.Value)
             };
+            // The method's own minutes stay. A rule counts back from sunrise, so there a later Fajr is a shorter gap.
+            rules.Fajr.OffsetMinutes = -method.Offsets[(int)PrayerType.Fajr];
+            if (rules.Isha != null) rules.Isha.OffsetMinutes = method.Offsets[(int)PrayerType.Isha];
+            return rules;
         }
 
         /// <summary>The marjaʿ's rule for polar days: his own for the Shia presets.</summary>

@@ -579,15 +579,84 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual("01:05", day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
         }
 
-        // The sun position of the day's start gives no sunset here, so latitude 45 fills it.
+        // Norway's calendar has no Fajr of its own here on a day with sunrise and sunset; latitude 45 fills it.
         [Test]
         public void Polar_FilledTimeIsFlagged()
         {
-            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings())
-                .Calculate(new DateTime(2028, 7, 1), _database.PlaceOf(_database.FindCity("RU/novy-urengoy")));
+            PrayerCity oslo = _database.FindCity(Oslo);
+            var place = new PrayerPlace(oslo, new GeographicCoordinates(78, 18.95), _database.PlaceOf(oslo).Clock);
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { PolarRule = PolarEstimationRule.ReferenceLatitude })
+                .Calculate(new DateTime(2027, 3, 11), place);
 
-            Assert.IsTrue(day.Start.IsEstimated(PrayerType.Maghrib));
-            Assert.IsFalse(day.Start.IsEstimated(PrayerType.Dhuhr));
+            Assert.IsTrue(day.FollowsAnotherPlace);
+            Assert.IsTrue(day.Start.IsEstimated(PrayerType.Fajr));
+            Assert.IsFalse(day.Start.IsEstimated(PrayerType.Sunrise));
+        }
+
+        // events.from_release: Taipei's own ten minutes stay when a night rule is chosen that limits nothing here.
+        [TestCase(null)]
+        [TestCase(HighLatitudeRule.SeventhOfNight)]
+        [TestCase(HighLatitudeRule.MiddleOfNight)]
+        public void NightRule_KeepsTheCitysMinutes(HighLatitudeRule? rule)
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { NightRule = rule })
+                .Calculate(new DateTime(2027, 12, 10), _database.PlaceOf(_database.FindCity("TW/taipei")));
+
+            Assert.AreEqual("05:17", day.GetLocalAdhan(PrayerType.Fajr).ToString("HH:mm"));
+            Assert.AreEqual("18:35", day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
+        // events.compute: a city's fixed clock times do not fit a place far away.
+        [Test]
+        public void MethodOfAFarCity_NoFixedAdhanBeforeItsTime()
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { MethodCityId = "MU/port-louis" })
+                .Calculate(new DateTime(2027, 6, 21), _database.PlaceOf(_database.FindCity(Istanbul)));
+
+            Assert.AreEqual("18:21", day.GetLocalAdhan(PrayerType.Asr).ToString("HH:mm"));
+            Assert.AreEqual("22:43", day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
+        // highlat.gap("ref_share"): Sistani and a custom nearest-place rule take the nearest latitude that has both, Khamenei 45.
+        [Test]
+        public void Preset_None_TakesTheLatitudeOfItsPolarRule()
+        {
+            Assert.AreEqual("01:14", Fajr(new PrayerSettings { Preset = CalculationMethod.Tehran, ShiaMarja = ShiaMarja.Sistani }));
+            Assert.AreEqual("01:44", Fajr(new PrayerSettings { Preset = CalculationMethod.Tehran, ShiaMarja = ShiaMarja.Khamenei }));
+            Assert.AreEqual(Fajr(new PrayerSettings { Preset = CalculationMethod.MuslimWorldLeague, PolarRule = PolarEstimationRule.NearestNormalLatitude }),
+                Fajr(new PrayerSettings { Preset = CalculationMethod.MuslimWorldLeague, CustomPolarRule = new PolarRule { Times = PolarTimes.NearestPlace } }));
+
+            string Fajr(PrayerSettings settings)
+            {
+                settings.NightRule = HighLatitudeRule.None;
+                var place = new PrayerPlace(_database.FindCity(Helsinki), new GeographicCoordinates(60, 20), LocalClock.Fixed(TimeSpan.FromHours(2)));
+                return new CityPrayerCalculator(_database, settings).Calculate(new DateTime(2027, 6, 21), place).GetLocalAdhan(PrayerType.Fajr).ToString("HH:mm");
+            }
+        }
+
+        // Oulu's Maghrib has an angle of its own, which the angle/60 limit cuts short in June.
+        [Test]
+        public void Default_LimitedMaghribIsFlagged()
+        {
+            PrayerPlace oulu = _database.PlaceOf(_database.FindCity("FI/oulu"));
+            var calculator = new CityPrayerCalculator(_database, new PrayerSettings());
+
+            Assert.IsTrue(calculator.Calculate(new DateTime(2027, 6, 21), oulu).Start.IsEstimated(PrayerType.Maghrib));
+            Assert.IsFalse(calculator.Calculate(new DateTime(2027, 3, 1), oulu).Start.IsEstimated(PrayerType.Maghrib));
+        }
+
+        // events.from_release: the methods' rougher sun has no sunset on these days, the exact sun does.
+        [TestCase("RU/novy-urengoy", "2028-07-01", "00:01", "23:45")]
+        [TestCase("RU/murmansk", "2028-07-22", "01:05", "00:29")]
+        [TestCase("RU/murmansk", "2027-01-11", "12:42", "13:21")]
+        public void Polar_NextToThePolarDays_TheRealSunsetCounts(string city, string date, string sunrise, string maghrib)
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings())
+                .Calculate(DateTime.Parse(date), _database.PlaceOf(_database.FindCity(city)));
+
+            Assert.AreEqual(sunrise, day.GetLocalAdhan(PrayerType.Sunrise).ToString("HH:mm"));
+            Assert.AreEqual(maghrib, day.GetLocalAdhan(PrayerType.Maghrib).ToString("HH:mm"));
+            Assert.IsFalse(day.FollowsAnotherPlace);
         }
 
         [Test]

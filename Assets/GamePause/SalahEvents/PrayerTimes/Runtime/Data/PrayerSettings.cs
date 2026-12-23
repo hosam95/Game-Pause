@@ -47,7 +47,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Degrees. Replaces the city's special rules for Isha, also in Ramadan. Wins over <see cref="IshaMinutes"/>.</summary>
         public double? IshaAngle;
 
-        /// <summary>Minutes after Maghrib. Replaces the city's special rules for Isha, also in Ramadan.</summary>
+        /// <summary>
+        /// Minutes after Maghrib, counted before minutes that the city's method adds to Maghrib. Replaces the city's special
+        /// rules for Isha, also in Ramadan.
+        /// </summary>
         public double? IshaMinutes;
 
         /// <summary>Replaces the city's special rules for Asr.</summary>

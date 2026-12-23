@@ -229,6 +229,41 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.That(times.Isha, Is.EqualTo(new DateTime(2027, 6, 22, 1, 6, 0)).Within(30).Seconds, "00:52 at 45 degrees");
         }
 
+        // 23:14 and 23:44 UTC the evening before, as in PrayerSettingsTests
+        [TestCase(ShiaMarja.Sistani, -46)]
+        [TestCase(ShiaMarja.Khamenei, -16)]
+        public void Calculate_TehranWithNone_TakesTheLatitudeOfTheMarja(ShiaMarja marja, double expected)
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.Tehran, highLatitudeRule: HighLatitudeRule.None, shiaMarja: marja)
+                .Calculate(new DateTime(2027, 6, 21), new GeographicCoordinates(60, 20));
+
+            Assert.AreEqual(expected, (times.Fajr - new DateTime(2027, 6, 21)).TotalMinutes, 0.6);
+        }
+
+        // highlat.gap("night_share", 1/7, ...) and praycalc.compute(..., high_lat="none")
+        [Test]
+        public void Calculate_SeventhOfNight_LimitsBothToASeventh()
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, highLatitudeRule: HighLatitudeRule.SeventhOfNight)
+                .Calculate(new DateTime(2027, 6, 21), new GeographicCoordinates(52, 0));
+            var midnight = new DateTime(2027, 6, 21);
+
+            Assert.AreEqual(157.484, (times.Fajr - midnight).TotalMinutes, 0.01);
+            Assert.AreEqual(1286.071, (times.Isha - midnight).TotalMinutes, 0.01);
+        }
+
+        // London, 11 May 2027: the sun reaches 18 degrees at 01:26, but the rule's limit comes first.
+        [TestCase(HighLatitudeRule.AngleBased)]
+        [TestCase(HighLatitudeRule.SeventhOfNight)]
+        public void Calculate_LimitBeforeAnAngleThatIsReached_IsEstimated(HighLatitudeRule rule)
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, highLatitudeRule: rule)
+                .Calculate(new DateTime(2027, 5, 11), new GeographicCoordinates(51.5074, -0.1278));
+
+            Assert.Greater(times.Fajr, new DateTime(2027, 5, 11, 1, 26, 0));
+            Assert.IsTrue(times.IsEstimated(PrayerType.Fajr));
+        }
+
         // ----- 9. Year sweep: every polar estimation rule keeps the times in order -----
 
         [Test]

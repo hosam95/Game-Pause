@@ -94,7 +94,15 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             }
             if (!plain.HasSunriseAndSunset) return new DayTimes();
 
-            DayTimes times = SunTimes.Compute(day, Request(method, isRamadan));
+            SunRequest request = Request(method, isRamadan);
+            DayTimes times = SunTimes.Compute(day, request);
+            if (!times.HasSunriseAndSunset)
+            {
+                // The method's rougher sun misses a sunset next to the polar days.
+                request.SunAtDayStart = false;
+                request.ElevationMeters = 0;
+                times = SunTimes.Compute(day, request);
+            }
             times.Sunset = plain.Maghrib;
             ApplyNightRule(night?.Fajr, method, times, day, plain, PrayerType.Fajr);
             ApplyNightRule(night?.Isha, method, times, day, plain, PrayerType.Isha);
@@ -291,10 +299,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 if (habit == null) continue;
                 if (habit.FixedClock.HasValue)
                 {
-                    // An adhan before the prayer's time is not valid, nor one after Asr has begun, on a day a polar rule moved.
-                    double clock = habit.FixedClock.Value;
-                    if (pair.Key == PrayerType.Dhuhr &&
-                        (start.Dhuhr >= clock || clock >= start.Asr && start.Asr > start.Dhuhr)) continue;
+                    if (!IsInItsTime(pair.Key, habit.FixedClock.Value, start)) continue;
                     adhan[pair.Key] = habit.FixedClock.Value;
                     adhan.Estimated[(int)pair.Key] = false;
                     continue;
@@ -306,6 +311,21 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             }
             return adhan;
         }
+
+        /// <summary>
+        /// An adhan before the prayer's time is not valid, nor one after the next prayer has begun: on a day a polar rule
+        /// moved, or far from the habit's city. For Isha only the first is checked.
+        /// </summary>
+        private static bool IsInItsTime(PrayerType prayer, double clock, DayTimes start)
+        {
+            if (MinutesFrom(clock, start[prayer]) > 0) return false;
+            if (prayer == PrayerType.Isha) return true;
+            double next = start[prayer + 1];
+            return MinutesFrom(start[prayer], next) <= 0 || MinutesFrom(clock, next) > 0;
+        }
+
+        /// <summary>From one clock time to another, the shorter way: -720 to 720.</summary>
+        private static double MinutesFrom(double from, double to) => DayTimes.Wrap(to - from + DayTimes.Day / 2) - DayTimes.Day / 2;
 
         /// <summary>
         /// No prayer before the one it follows. Near a polar day or night a printed margin can outlast the gap.

@@ -5,8 +5,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
 {
     /// <summary>
     /// Prayer times for one calendar date and location. Immutable.
-    /// All times are UTC and always present. A time is flagged as estimated when the sun
-    /// does not reach the required angle that day and a high-latitude or polar rule supplied it.
+    /// All times are UTC and always present. A time is flagged as estimated when a
+    /// high-latitude or polar rule supplied it: the sun does not reach the angle that day, or the rule's limit comes first.
     /// </summary>
     public sealed class DailyPrayerTimes
     {

@@ -63,6 +63,24 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
                 Format(Compute("{'dhuhr':[{'fixed':'15:43'}]}", "2027-06-21").Adhan));
         }
 
+        // Starts: 04:14 05:39 12:23 15:42 19:06 20:26. A clock time outside the prayer's own time gives its start.
+        [TestCase("fajr", "04:13", "04:14")]
+        [TestCase("fajr", "05:38", "05:38")]
+        [TestCase("fajr", "05:40", "04:14")]
+        [TestCase("asr", "15:41", "15:42")]
+        [TestCase("asr", "19:05", "19:05")]
+        [TestCase("asr", "19:07", "15:42")]
+        [TestCase("maghrib", "20:25", "20:25")]
+        [TestCase("maghrib", "20:27", "19:06")]
+        [TestCase("isha", "20:25", "20:26")]
+        [TestCase("isha", "00:10", "00:10")]
+        public void FixedClock_StaysInThePrayersOwnTime(string prayer, string clock, string expected)
+        {
+            string adhan = Format(Compute("{'" + prayer + "':[{'fixed':'" + clock + "'}]}", "2027-06-21").Adhan);
+
+            Assert.AreEqual(expected, adhan.Split(' ')[Array.IndexOf(new[] { "fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha" }, prayer)]);
+        }
+
         [Test]
         public void Anchor_IsTheTimeBeforeAnyHabit()
         {
@@ -81,6 +99,17 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual(expected, Format(Compute(habits, "2027-02-20", isRamadan, parameters: parameters).Adhan));
         }
 
+        // events.compute; no method in the data has both yet.
+        [Test]
+        public void NightRule_WinsOverTheRamadanMinutes()
+        {
+            const string ramadan = "'ramadan':[{'isha_interval_min':120}]";
+            const string rule = ramadan + "},'high_latitude':{'isha':{'rule':'interval','value':100,'angle':17}";
+
+            Assert.AreEqual("05:34 06:48 12:35 15:53 18:21 20:21", Format(Compute("{}", "2027-02-20", true, parameters: ramadan).Adhan));
+            Assert.AreEqual("05:34 06:48 12:35 15:53 18:21 19:31", Format(Compute("{}", "2027-02-20", true, parameters: rule).Adhan));
+        }
+
         [Test]
         public void Start_IsNotChangedByHabitsOrMinutes()
         {
@@ -94,7 +123,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         public void Estimated_FollowsTheTimeThatTheHabitUses()
         {
             // At latitude 58 the June sun does not reach 18 or 17 degrees; an adhan by the clock or sunrise needs neither.
-            EngineDay day = Compute("{'fajr':[{'anchor':'sunrise','offset_min':-60}],'isha':[{'fixed':'23:00'}]}", "2027-06-21", latitude: 58);
+            EngineDay day = Compute("{'fajr':[{'anchor':'sunrise','offset_min':-60}],'isha':[{'fixed':'00:30'}]}", "2027-06-21", latitude: 58);
 
             CollectionAssert.AreEqual(new[] { true, false, false, false, false, true }, day.Start.Estimated);
             CollectionAssert.AreEqual(new bool[6], day.Adhan.Estimated);
