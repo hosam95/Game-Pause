@@ -11,10 +11,8 @@ namespace GamePause.SalahEvents.PrayerTimeAccuracy.Tests
     /// PrayTimes-style engine, 2026) through the real calculation module via
     /// PrayerTimeAccuracyEngine and asserts accuracy thresholds.
     ///
-    /// Baseline (verified 2026-07): 93.6% within +/-1 min, 98.6% within +/-2 min,
-    /// mean absolute error 0.43 min. Known exception: Reykjavik winter Asr can deviate
-    /// up to +/-11 min because the reference (PrayTimes/USNO approximation) and the
-    /// module (full NOAA formulas) differ in solar position at high winter latitudes.
+    /// Measured in 2026-12: 97.8% within +/-1 min, 99.0% within +/-2 min, mean absolute
+    /// error 0.14 min. Only Asr differs from the reference, by up to 12 min in Reykjavik in winter.
     /// </summary>
     [TestFixture]
     public class PrayerTimeAccuracyPlayModeTests
