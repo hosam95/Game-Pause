@@ -64,6 +64,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
 
         internal static PolarRule Read(JsonObject json)
         {
+            json.AllowOnly("a polar rule", "name", "sources", "when", "method", "from_latitude", "min_day_h", "max_day_h", "latitude", "mecca");
             var rule = new PolarRule
             {
                 When = PrayerMethod.Choose(json.Text("when"), "polar condition", ("no_sun", PolarCondition.NoSunriseOrSunset),

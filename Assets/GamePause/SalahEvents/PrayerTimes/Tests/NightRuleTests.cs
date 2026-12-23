@@ -119,13 +119,14 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         }
 
         // gap("seasonal_curve", [104.38, -6.53, 0.53, 10.7, -4.59], L, 16, "isha")
-        [TestCase(Winter, 105.587394)]
-        [TestCase(Summer, 122.153105)]
-        [TestCase("2028-12-31", 108.655276)]
-        public void Gap_SeasonalCurve(string date, double expected)
+        [TestCase(Winter, 105.587394, false)]
+        [TestCase(Summer, 122.153105, true)]
+        [TestCase("2028-12-31", 108.655276, false)]
+        public void Gap_SeasonalCurve(string date, double expected, bool expectEstimated)
         {
             const string rule = "{\"rule\":\"seasonal_curve\",\"value\":[104.38,-6.53,0.53,10.7,-4.59],\"angle\":16}";
-            Assert.AreEqual(expected, Gap(rule, date, 52, false), Tolerance);
+            Assert.AreEqual(expected, Gap(rule, date, 52, false, out bool estimated), Tolerance);
+            Assert.AreEqual(expectEstimated, estimated);
         }
 
         // Windows of the Finnish timetable at latitude 60. The first and last day belong to a window; the days outside
@@ -141,6 +142,14 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             const string rule = "{\"rule\":\"window\",\"angle\":18,\"value\":[{\"from\":\"0419\",\"to\":\"0621\",\"gap\":[85.0,-5.92,5.59]}," +
                                 "{\"from\":\"0622\",\"to\":\"0824\",\"gap\":[-34.16,56.26,-1.69]}]}";
             Assert.AreEqual(expected, Gap(rule, date, 60, true), Tolerance);
+        }
+
+        // The nearest season has an angle of its own and no printed gap, so the method's angle/60 limit decides.
+        [Test]
+        public void Gap_Window_MissingAngleNextToASeasonWithAnAngle_HasNoGap()
+        {
+            const string rule = "{\"rule\":\"window\",\"angle\":18,\"value\":[{\"from\":\"0801\",\"to\":\"0831\",\"angle\":12}]}";
+            Assert.IsNaN(Gap(rule, Summer, 60, false));
         }
 
         // gap("window", [{"from": "0610", "to": "0620", "gap": [70]}, {"from": "0621", "to": "0625", "gap": [0, 20]}], L, 18, "isha")

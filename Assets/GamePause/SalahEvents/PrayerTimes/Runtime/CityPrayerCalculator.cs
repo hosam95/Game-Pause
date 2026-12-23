@@ -21,13 +21,17 @@ namespace GamePause.SalahEvents.PrayerTimes
         private readonly double[] _minutes;
 
         /// <param name="settings">Null uses every default. A copy is kept, so later changes need a new calculator.</param>
-        /// <exception cref="ArgumentException">Thrown when the settings are invalid.</exception>
+        /// <exception cref="ArgumentException">Thrown when the settings are invalid or name an unknown city.</exception>
         public CityPrayerCalculator(PrayerMethodDatabase database, PrayerSettings settings = null)
         {
             _database = database ?? throw new ArgumentNullException(nameof(database));
             _settings = settings?.Copy() ?? new PrayerSettings();
             ValidationResult validation = _settings.Validate();
             if (!validation.IsValid) throw new ArgumentException(validation.GetErrorMessage(), nameof(settings));
+            if (_settings.MethodCityId != null && database.FindCity(_settings.MethodCityId) == null)
+            {
+                throw new ArgumentException($"Unknown city: \"{_settings.MethodCityId}\".", nameof(settings));
+            }
 
             PrayerTimeAdjustments m = _settings.Minutes;
             _minutes = new double[] { m.Fajr, m.Sunrise, m.Dhuhr, m.Asr, m.Maghrib, m.Isha };

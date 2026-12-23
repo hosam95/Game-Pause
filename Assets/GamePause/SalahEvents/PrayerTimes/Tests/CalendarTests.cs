@@ -25,6 +25,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         [TestCase("2027-05-01", 48.2082, 16.3738, 87.877727, 209.856557, 656.651265, 894.557005, 1093.568823, 1198.027894)]
         [TestCase("2027-06-21", 48.2082, 16.3738, 68.262343, 166.854468, 661.271268, 916.105819, 1145.470204, 1233.107649)]
         [TestCase("2027-08-20", 48.2082, 16.3738, 112.137841, 227.849772, 662.969731, 895.675703, 1088.326425, 1187.563622)]
+        [TestCase("2027-06-21", 44.49, 16.0, 42.117453, 184.194458, 662.766694, 909.893154, 1131.121066, 1249.168687)]
+        [TestCase("2027-06-21", 44.5, 16.0, 52.494003, 184.155366, 662.766694, 909.914005, 1131.160158, 1248.192481)]
+        [TestCase("2027-06-21", 48.2082, 6.3738, 108.270377, 206.859778, 701.277316, 956.112090, 1185.477002, 1273.112025)]
         [TestCase("2027-06-21", 41.0, 29.0, 24.087826, 144.892467, 610.758830, 850.521183, 1066.407316, 1168.811288)]
         [TestCase("2027-12-31", -54.8, -68.3, 390.337448, 471.983969, 1001.149539, 1268.855736, 79.837004, 152.639266)]
         [TestCase("2028-01-01", -54.8, -68.3, 391.207810, 473.110354, 1001.624022, 1269.125399, 79.664458, 152.718120)]
@@ -59,7 +62,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             AssertTimes(times, fajr, sunrise, dhuhr, asr, maghrib, isha);
         }
 
-        /// <summary>The Python code counts one night a day too long here, where noon passes midnight UTC. No listed city is this close.</summary>
+        /// <summary>The Python code counts one night a day too long here, where noon passes midnight UTC. No listed city from latitude 44.5 is this close.</summary>
         [Test]
         public void Diyanet_NextToTheDateLine_ChangesSlowlyFromDayToDay()
         {
@@ -96,6 +99,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         {
             CollectionAssert.AreEqual(new bool[6], Flags("2027-01-15"));
             CollectionAssert.AreEqual(new[] { true, false, false, false, false, true }, Flags("2027-06-21"));
+            // Tromsø's midnight sun: the timetable blends in another place's times.
+            Assert.IsTrue(NorwayCalendar.Compute(new PlaceDay(Date("2027-06-21"), 69.66, 18.95, Oslo)).Estimated[(int)PrayerType.Maghrib]);
 
             bool[] Flags(string date) => NorwayCalendar.Compute(new PlaceDay(Date(date), 59.92, 10.77, Oslo)).Estimated;
         }

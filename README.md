@@ -70,8 +70,8 @@ seasonal rules follow its own hemisphere, and Norway's calendar fits only Norway
 | Setting | Choices |
 |---|---|
 | `MethodCityId`, `Preset` | Another city's method, or one of the presets. A preset keeps the city's Asr school. |
-| `FajrAngle`, `IshaAngle`, `IshaMinutes`, `Asr` | Own values. They also drop the city's special rules for that prayer, for all prayers in cities with a whole-day calendar, and the city's Ramadan values. |
-| `NightRule`, `PolarRule`, `CustomPolarRule` | See [High latitudes](#high-latitudes) |
+| `FajrAngle`, `IshaAngle`, `IshaMinutes`, `Asr` | Own values. Each replaces the city's special rules for that prayer, also in Ramadan; the other prayers keep theirs. |
+| `NightRule`, `PolarRule`, `CustomPolarRule` | See [High latitudes](#high-latitudes). A night rule also replaces a whole-day calendar. |
 | `ShiaMarja` | For the presets Tehran and Qom |
 | `UseMosqueHabits` | False: the start of each prayer's time instead of the mosques' habits |
 | `Minutes` | Minutes added to single prayers at the end |
@@ -91,7 +91,7 @@ The methods come from **[World Prayer Methods](https://github.com/hosam95/world-
 Its `DECISIONS.md` has the evidence for every method.
 
 - **New release:** `python Tools/build_method_data.py <world-prayer-methods-X.Y.Z.json>` (in `PrayerTimes/`) rebuilds the
-  file. No code change is needed unless the release adds a new kind of rule; the file is then refused with a clear error.
+  file. No code change is needed unless the release adds a new kind of rule or field; the script or the calculator then refuses it.
   Turkey's winter dawn dates change every November, so update at least once a year.
 - **Time zones:** the file also holds the UTC offsets of every time zone for 2020–2045 (tz database 2026.5), because Unity's
   runtime on Windows does not know names such as `Europe/Istanbul`, and devices with old data have wrong clocks for
@@ -99,7 +99,7 @@ Its `DECISIONS.md` has the evidence for every method.
 
 ### Checked against the Python reference
 
-`Tools/build_reference.py` runs the dataset's own Python code and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
+`Tools/build_reference.py` runs the dataset's own Python code (1.0.1 with its correction D-176: a user's change touches only the prayer it names) and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
 compares the calculator with it. All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
 match to the minute, except 41 days with polar rules at made-up places, where Python gives times out of order (36; the other
 four times match) or fails (5). The calculator gives six times in order there too.
@@ -107,7 +107,7 @@ four times match) or fails (5). The calculator gives six times in order there to
 Where the calculator differs from Python on purpose:
 
 - Fajr is never after sunrise, nor sunrise after Dhuhr. No listed city needs this with the default settings.
-- Diyanet's calendar has no jump of a day next to longitude 180. No listed city is that close.
+- Diyanet's calendar has no jump of a day next to longitude 180. No listed city from latitude 44.5, where its summer rules begin, is that close.
 
 ## Prayer times by a preset
 
@@ -136,7 +136,7 @@ mosques' timetable where one was found. The kinds of rule in the method file:
 | Angle-based | At most angle/60 of the night. Also the default where a city has no rule. | PrayTimes.org |
 | Share of the night, fixed minutes | At most that share, or that many minutes | The city's timetable |
 | Share at a reference latitude | The share of the night that the angle has at that latitude, usually 45° | Islamic Fiqh Council (MWL), 1406 AH, decree 8, region 2 |
-| Moonsighting | Seasonal minutes; 1/7 of the night above 55° | Moonsighting Committee Worldwide |
+| Moonsighting | At most seasonal minutes; at most 1/7 of the night above 55° | Moonsighting Committee Worldwide |
 | Seasonal curve, seasons | Minutes fitted to a printed timetable, or per season | The city's timetable |
 | Diyanet's calendar | All six times | Diyanet's calendar for Europe |
 | Norway's calendar | All six times | Norway's joint timetable |
@@ -186,6 +186,9 @@ the general `HighLatitudeRule` is used there (*provisional*).
 
 **Known limits**
 
+- Where sunset falls after midnight, Norway's calendar loses its 40 minutes between Maghrib and Isha, as in the dataset. No listed
+  city has this with its default settings.
+- `GetLocalAdhan` and `GetLocalStart` are an hour off for a time before the clock change on the day of the change; the UTC times are right.
 - On very short nights a city's Isha can fall after the next day's Fajr, for example in Tromsø in mid-May with the rule
   `ReferenceLatitude`. No listed city does this with its default settings. We know of no ruling, so it stays as in the dataset.
 - `MiddleOfNight` places Isha and the next Fajr together at midnight. They can differ by up to 0.4 min.

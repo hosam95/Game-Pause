@@ -5,7 +5,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
     /// <summary>
     /// The clock offset of a place on a date. The offset at 12:00 local time counts for the whole date, as in
     /// printed timetables. The method file carries offsets for every IANA zone name, because Unity does not find
-    /// those names on every platform and old devices miss recent changes.
+    /// those names on every platform and old devices miss recent changes. After 2045 the last offset stays.
     /// </summary>
     public sealed class LocalClock
     {

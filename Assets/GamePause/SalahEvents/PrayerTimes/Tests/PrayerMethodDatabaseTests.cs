@@ -189,6 +189,13 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         [TestCase("[\"Europe/Istanbul\",", "[\"Europe/Istanbul\",1e300],[\"Europe/Istanbul2\",")]
         [TestCase("[\"Europe/Istanbul\",", "[\"Europe/Istanbul\",0.5],[\"Europe/Istanbul2\",")]
         [TestCase("[\"2020-01-01\"", "[\"2020-13-01\"")]
+        [TestCase("\"rule\":\"window\"", "\"new\":1,\"rule\":\"window\"")]
+        [TestCase("\"rule\":\"moonsighting\"", "\"rule\":\"moonsighting\",\"value\":\"red\"")]
+        [TestCase("{\"parameters\":{", "{\"new\":1,\"parameters\":{")]
+        [TestCase("{\"parameters\":{", "{\"parameters\":{\"new\":1,")]
+        [TestCase("{\"anchor\":", "{\"new\":1,\"anchor\":")]
+        [TestCase("{\"from\":", "{\"new\":1,\"from\":")]
+        [TestCase("\"when\":\"no_sun\"", "\"new\":1,\"when\":\"no_sun\"")]
         public void Parse_DamagedFile_ThrowsFormatException(string text, string replacement)
         {
             Assert.Throws<FormatException>(() => PrayerMethodDatabase.Parse(Change(text, replacement)));

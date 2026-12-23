@@ -392,33 +392,44 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         }
 
         [Test]
-        public void ChangedValue_ClearsTheRamadanChanges()
+        public void ChangedIsha_ClearsTheRamadanChanges()
         {
             Assert.IsNotEmpty(Method(Riyadh).Ramadan);
             Assert.IsEmpty(Apply(Riyadh, new PrayerSettings { IshaMinutes = 100 }).Ramadan);
-            Assert.IsEmpty(Apply(Riyadh, new PrayerSettings { FajrAngle = 18 }).Ramadan);
+            Assert.IsNotEmpty(Apply(Riyadh, new PrayerSettings { FajrAngle = 18, Asr = AsrJuristicMethod.Hanafi }).Ramadan);
             Assert.IsNotEmpty(Apply(Riyadh, new PrayerSettings { Minutes = new PrayerTimeAdjustments(1), UseMosqueHabits = false }).Ramadan);
         }
 
         [TestCase(Vienna)]
         [TestCase(Oslo)]
-        public void ChangedValue_SwitchesOffAWholeDayCalendar(string city)
+        public void ChangedValue_KeepsAWholeDayCalendarForTheOtherPrayers(string city)
         {
-            Assert.AreNotEqual(WholeDayCalendar.None, Method(city).ActiveCalendar);
-            foreach (PrayerSettings settings in new[]
+            var date = new DateTime(2027, 4, 20); // every prayer comes from the calendar, and the sun reaches every angle
+            PrayerPlace place = _database.PlaceOf(_database.FindCity(city));
+            PrayerDay usual = new CityPrayerCalculator(_database).Calculate(date, place);
+            foreach ((PrayerSettings settings, PrayerType changed) in new[]
                      {
-                         new PrayerSettings { FajrAngle = 15 }, new PrayerSettings { IshaMinutes = 90 },
-                         new PrayerSettings { Asr = AsrJuristicMethod.Hanafi }
+                         (new PrayerSettings { FajrAngle = 14 }, PrayerType.Fajr), (new PrayerSettings { IshaMinutes = 65 }, PrayerType.Isha),
+                         (new PrayerSettings { Asr = AsrJuristicMethod.Hanafi }, PrayerType.Asr)
                      })
             {
-                PrayerMethod method = Apply(city, settings);
-                Assert.AreEqual(WholeDayCalendar.None, method.ActiveCalendar);
-                Assert.IsNull(method.Night);
+                PrayerDay day = new CityPrayerCalculator(_database, settings).Calculate(date, place);
+                foreach (PrayerType prayer in Enum.GetValues(typeof(PrayerType)))
+                {
+                    if (prayer == changed) Assert.AreNotEqual(usual.Adhan.Get(prayer), day.Adhan.Get(prayer), $"{changed}");
+                    else Assert.AreEqual(usual.Adhan.Get(prayer), day.Adhan.Get(prayer), $"{prayer} after a change of {changed}");
+                }
             }
         }
 
         [Test]
-        public void ChangedValue_DropsItsNightRuleAndTheBelowLatitudeRules()
+        public void UnknownCity_FailsAtOnce()
+        {
+            Assert.Throws<ArgumentException>(() => new CityPrayerCalculator(_database, new PrayerSettings { MethodCityId = "TR/atlantis" }));
+        }
+
+        [Test]
+        public void ChangedValue_DropsOnlyItsOwnNightRule()
         {
             Assert.IsNotNull(Method(Helsinki).Night.Below);
 
@@ -431,7 +442,15 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.IsNull(isha.Isha);
             Assert.AreSame(Method(Helsinki).Night.Fajr, isha.Fajr);
             Assert.AreSame(Method(Helsinki).Night.Fajr, asr.Fajr);
-            foreach (NightRules rules in new[] { fajr, isha, asr }) Assert.IsNull(rules.Below);
+            Assert.AreSame(Method(Helsinki).Night.Isha, asr.Isha);
+            NightRules below = Method(Helsinki).Night.Below;
+            Assert.IsNull(fajr.Below.Fajr);
+            Assert.AreSame(below.Isha, fajr.Below.Isha);
+            Assert.IsNull(isha.Below.Isha);
+            Assert.AreSame(below.Fajr, isha.Below.Fajr);
+            Assert.AreSame(below.Fajr, asr.Below.Fajr);
+            Assert.AreSame(below.Isha, asr.Below.Isha);
+            Assert.AreEqual(Method(Helsinki).Night.BelowLatitude, asr.BelowLatitude);
         }
 
         [Test]
@@ -460,7 +479,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         {
             Assert.IsNull(Polar(Oslo, new PrayerSettings()));
             PolarRule mwl = _database.FindPolarRule("mwl");
-            Assert.AreEqual(mwl.Write(), Polar(Oslo, new PrayerSettings { FajrAngle = 16 }).Write());
+            Assert.IsNull(Polar(Oslo, new PrayerSettings { FajrAngle = 16 }), "the calendar stays for the other prayers");
             Assert.AreEqual(mwl.Write(), Polar(Oslo, new PrayerSettings { NightRule = HighLatitudeRule.AngleBased }).Write());
             Assert.AreEqual(mwl.Write(), Polar(Istanbul, new PrayerSettings()).Write());
             Assert.AreEqual(mwl.Write(), Polar(Oslo, new PrayerSettings { PolarRule = PolarEstimationRule.ReferenceLatitude }).Write());

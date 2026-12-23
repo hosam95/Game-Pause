@@ -35,7 +35,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             UtcOffset = utcOffset;
         }
 
-        /// <summary>The adhan on the place's clock, whatever time zones the device knows.</summary>
+        /// <summary>
+        /// The adhan on the place's clock, whatever time zones the device knows. On the day the clocks change, a time
+        /// before the change is an hour off, as in printed timetables; the UTC time is right.
+        /// </summary>
         public DateTime GetLocalAdhan(PrayerType prayer) => ToLocal(Adhan.Get(prayer));
 
         /// <summary>The start of the prayer's time on the place's clock.</summary>

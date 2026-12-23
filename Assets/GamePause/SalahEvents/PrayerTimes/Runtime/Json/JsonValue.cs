@@ -223,6 +223,16 @@ namespace GamePause.SalahEvents.PrayerTimes.Json
         public double? Number(string key) => Has(key) ? Get(key, 0.0) : (double?)null;
         public bool Has(string key) => TryGetValue(key, out object value) && value != null;
 
+        /// <summary>A misspelled key, or one from a newer format, would otherwise silently leave the default.</summary>
+        /// <exception cref="FormatException">Thrown when there is another key.</exception>
+        public void AllowOnly(string where, params string[] known)
+        {
+            foreach (string key in Keys)
+            {
+                if (Array.IndexOf(known, key) < 0) throw new FormatException($"Unknown key in {where}: \"{key}\".");
+            }
+        }
+
         /// <exception cref="FormatException">Thrown when the value has another type.</exception>
         private T Get<T>(string key, T missing)
         {

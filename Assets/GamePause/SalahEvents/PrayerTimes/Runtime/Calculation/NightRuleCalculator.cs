@@ -106,7 +106,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 estimated = double.IsNaN(ownAngleGap) || gap < ownAngleGap;
                 return gap;
             }
-            // Where the sun does not reach the angle on a day next to the season, the nearest end of the season counts.
+            // Where the sun does not reach the angle on a day next to a season with a printed gap, the nearest end of the season counts.
             if (!double.IsNaN(angleGap)) return angleGap;
             NightWindow nearest = date < windows[0].From ? windows[0] : windows[windows.Length - 1];
             return nearest.Gap != null ? Polynomial(nearest.Gap, night) : double.NaN;

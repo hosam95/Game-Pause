@@ -47,6 +47,11 @@ def parameters(p):
 def night_rules(h):
     if not h:
         return None
+    # notes of the fit; the parameters are already in the method's own
+    unknown = set(h) - {"fajr", "isha", "below_lat", "lat", "parameters", "valid_from", "table"}
+    unknown |= {x for k in ("fajr", "isha") for x in h.get(k) or {}} - {"rule", "value", "angle", "offset_min"}
+    if unknown:
+        raise SystemExit(f"unknown night-rule keys, the calculator may need them: {sorted(unknown)}")
     out = {k: {x: num(y) for x, y in h[k].items() if x in ("rule", "value", "angle", "offset_min") and y is not None and (x != "offset_min" or y)}
            for k in ("fajr", "isha") if k in h}
     if "below_lat" in h:
@@ -87,6 +92,9 @@ def main(argv):
     zone_index = {z: i for i, z in enumerate(zone_names)}
     for c in release["cities"]:
         m = c["event_method"]
+        unknown = set(m) - {"parameters", "high_latitude", "adhan", "polar", "basis", "source", "source_name", "assumed"}
+        if unknown:
+            raise SystemExit(f"{c['city_id']}: unknown fields, the calculator may need them: {sorted(unknown)}")
         method = {"parameters": parameters(m["parameters"]), "high_latitude": night_rules(m["high_latitude"]),
                   "adhan": {k: v for k, v in m["adhan"].items() if v}, "polar": m["polar"]}
         method = {k: v for k, v in method.items() if v}

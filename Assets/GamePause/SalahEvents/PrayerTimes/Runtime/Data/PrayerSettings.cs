@@ -41,19 +41,19 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Whose ruling the presets Tehran and Qom follow on polar days, unless a polar rule is chosen here.</summary>
         public ShiaMarja ShiaMarja = ShiaMarja.Khamenei;
 
-        /// <summary>Degrees. Replaces the city's special rules for Fajr too; they would hide the change.</summary>
+        /// <summary>Degrees. Replaces the city's special rules for Fajr; they would hide the change. The other prayers keep theirs.</summary>
         public double? FajrAngle;
 
-        /// <summary>Degrees. Replaces the city's special rules for Isha too. Wins over <see cref="IshaMinutes"/>.</summary>
+        /// <summary>Degrees. Replaces the city's special rules for Isha, also in Ramadan. Wins over <see cref="IshaMinutes"/>.</summary>
         public double? IshaAngle;
 
-        /// <summary>Minutes after Maghrib. Replaces the city's special rules for Isha too.</summary>
+        /// <summary>Minutes after Maghrib. Replaces the city's special rules for Isha, also in Ramadan.</summary>
         public double? IshaMinutes;
 
-        /// <summary>Replaces the city's special rules for Asr too.</summary>
+        /// <summary>Replaces the city's special rules for Asr.</summary>
         public AsrJuristicMethod? Asr;
 
-        /// <summary>Fajr and Isha on short nights, instead of the city's own rule.</summary>
+        /// <summary>Fajr and Isha on short nights, instead of the city's own rule or whole-day calendar.</summary>
         public HighLatitudeRule? NightRule;
 
         /// <summary>The rule for days without sunrise or sunset, instead of the city's.</summary>
@@ -176,7 +176,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         public static PrayerSettings FromJson(string json)
         {
             JsonObject root = JsonText.ParseObject(json);
-            CheckKeys(root, "the settings", "city", "preset", "shia_marja", "parameters", "night_rule", "polar",
+            root.AllowOnly("the settings", "city", "preset", "shia_marja", "parameters", "night_rule", "polar",
                 "mosque_habits", "minutes", "ramadan");
             var settings = new PrayerSettings
             {
@@ -190,7 +190,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             JsonObject parameters = root.Object("parameters");
             if (parameters != null)
             {
-                CheckKeys(parameters, "\"parameters\"", "fajr_angle", "isha_angle", "isha_interval_min", "asr_school");
+                parameters.AllowOnly("\"parameters\"", "fajr_angle", "isha_angle", "isha_interval_min", "asr_school");
                 settings.FajrAngle = parameters.Number("fajr_angle");
                 settings.IshaAngle = parameters.Number("isha_angle");
                 settings.IshaMinutes = parameters.Number("isha_interval_min");
@@ -207,7 +207,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
                 else
                 {
                     JsonObject custom = root.Object("polar");
-                    CheckKeys(custom, "\"polar\"", "when", "method", "from_latitude", "min_day_h", "max_day_h", "latitude");
+                    custom.AllowOnly("\"polar\"", "when", "method", "from_latitude", "min_day_h", "max_day_h", "latitude");
                     settings.CustomPolarRule = Data.PolarRule.Read(custom);
                 }
             }
@@ -215,7 +215,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             JsonObject minutes = root.Object("minutes");
             if (minutes != null)
             {
-                CheckKeys(minutes, "\"minutes\"", NamedMinutes(default).Select(x => x.Key).ToArray());
+                minutes.AllowOnly("\"minutes\"", NamedMinutes(default).Select(x => x.Key).ToArray());
                 settings.Minutes = new PrayerTimeAdjustments(Whole(minutes, "fajr"), Whole(minutes, "sunrise"),
                     Whole(minutes, "dhuhr"), Whole(minutes, "asr"), Whole(minutes, "maghrib"), Whole(minutes, "isha"));
             }
@@ -223,7 +223,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             JsonObject ramadan = root.Object("ramadan");
             if (ramadan != null)
             {
-                CheckKeys(ramadan, "\"ramadan\"", "mode", "shift_days");
+                ramadan.AllowOnly("\"ramadan\"", "mode", "shift_days");
                 if (ramadan.Has("mode"))
                 {
                     settings.Ramadan = PrayerMethod.Choose(ramadan.Text("mode"), "Ramadan mode", ("on", RamadanMode.On), ("off", RamadanMode.Off));
@@ -242,15 +242,6 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             new KeyValuePair<string, int>("dhuhr", m.Dhuhr), new KeyValuePair<string, int>("asr", m.Asr),
             new KeyValuePair<string, int>("maghrib", m.Maghrib), new KeyValuePair<string, int>("isha", m.Isha)
         };
-
-        /// <summary>A misspelled key would silently leave the default.</summary>
-        private static void CheckKeys(JsonObject json, string where, params string[] known)
-        {
-            foreach (string key in json.Keys)
-            {
-                if (Array.IndexOf(known, key) < 0) throw new FormatException($"Unknown key in {where}: \"{key}\".");
-            }
-        }
 
         /// <summary>By name only: Enum.Parse would also take numbers.</summary>
         private static T? ReadEnum<T>(JsonObject json, string key) where T : struct

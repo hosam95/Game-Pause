@@ -54,7 +54,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             if (name == PolarRule.Source)
             {
                 if (method.ActiveCalendar == WholeDayCalendar.Norway) return null;
-                name = database.DefaultPolarRule; // the user's changes switched that calendar off
+                name = database.DefaultPolarRule; // the user's night rule switched that calendar off
             }
             return database.FindPolarRule(name) ?? throw new FormatException($"Unknown polar rule: \"{name}\".");
         }
@@ -75,23 +75,13 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             return city.Method.Copy();
         }
 
-        /// <summary>The city's special rules for a prayer would hide the user's value.</summary>
+        /// <summary>The city's special rules for a prayer would hide the user's value. The other prayers keep theirs.</summary>
         private static void DropSpecialRules(PrayerMethod method, PrayerType prayer)
         {
             method.Habits.Remove(prayer);
-            method.Ramadan.Clear();
-            if (method.ActiveCalendar != WholeDayCalendar.None)
-            {
-                // One value of a whole-day calendar cannot be changed alone.
-                method.Calendar = WholeDayCalendar.None;
-                method.Night = null;
-            }
-            if (method.Night == null) return;
-            method.Night = new NightRules // the old one belongs to the city
-            {
-                Fajr = prayer == PrayerType.Fajr ? null : method.Night.Fajr,
-                Isha = prayer == PrayerType.Isha ? null : method.Night.Isha
-            };
+            if (prayer == PrayerType.Isha) method.Ramadan.Clear();
+            if (method.ActiveCalendar != WholeDayCalendar.None) method.OutsideCalendar.Add(prayer);
+            else method.Night = method.Night?.Without(prayer);
         }
 
         private static void ApplyPolar(PrayerMethod method, PrayerSettings settings)

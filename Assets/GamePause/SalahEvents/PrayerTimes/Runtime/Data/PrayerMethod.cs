@@ -52,6 +52,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>All six times come from this calendar.</summary>
         public WholeDayCalendar Calendar = WholeDayCalendar.None;
 
+        /// <summary>Prayers whose value the user changed: from the plain values, beside the whole-day calendar of the others.</summary>
+        public List<PrayerType> OutsideCalendar = new List<PrayerType>();
+
         /// <summary>Fajr and Isha where nights are short; null limits both to angle/60 of the night.</summary>
         public NightRules Night;
 
@@ -79,6 +82,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             var copy = (PrayerMethod)MemberwiseClone();
             copy.Offsets = (double[])Offsets.Clone();
             copy.Ramadan = new List<RamadanChange>(Ramadan);
+            copy.OutsideCalendar = new List<PrayerType>(OutsideCalendar);
             copy.Habits = new Dictionary<PrayerType, List<AdhanHabit>>(Habits);
             return copy;
         }
@@ -87,6 +91,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         public static PrayerMethod Read(JsonObject json)
         {
             JsonObject p = json.Object("parameters") ?? throw new FormatException("A method has no parameters.");
+            json.AllowOnly("a method", "parameters", "high_latitude", "adhan", "polar");
+            p.AllowOnly("a method's parameters", "fajr_angle", "isha_angle", "isha_interval_min", "maghrib_angle", "asr_school",
+                "rounding", "sun_epoch", "horizon", "formula", "offsets_min", "ramadan");
+            if (p.Has("horizon")) Choose(p.Text("horizon"), "horizon", ("elevation", true)); // the city's height is in its own row
             var method = new PrayerMethod
             {
                 FajrAngle = p.Number("fajr_angle") ?? throw new FormatException("A method has no Fajr angle."),
@@ -157,6 +165,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
 
         public static RamadanChange Read(JsonObject json)
         {
+            json.AllowOnly("a Ramadan change", "isha_interval_min", "offset_min");
             var change = new RamadanChange { IshaMinutes = json.Number("isha_interval_min") };
             PrayerMethod.AddMinutes(change.Offsets, json.Object("offset_min"));
             return change;
@@ -188,6 +197,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         public static NightRule Read(JsonObject json)
         {
             if (json == null) return null;
+            json.AllowOnly("a night rule", "rule", "value", "angle", "offset_min");
             string name = json.Text("rule");
             var rule = new NightRule
             {
@@ -213,12 +223,15 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
                     break;
                 case NightRuleKind.Moonsighting:
                     rule.Variant = json.Text("value");
+                    if (rule.Variant != null) PrayerMethod.Choose(rule.Variant, "twilight", ("ahmer", true), ("abyad", true));
                     break;
                 case NightRuleKind.SeasonalCurve:
                     rule.Curve = Numbers(json.List("value"));
+                    if (rule.Curve.Length % 2 != 1) throw new FormatException("A seasonal curve is incomplete.");
                     break;
                 case NightRuleKind.Window:
                     rule.Windows = json.List("value").ConvertAll(x => NightWindow.Read((JsonObject)x)).ToArray();
+                    if (rule.Windows.Length == 0) throw new FormatException("A window rule has no window.");
                     break;
             }
             return rule;
@@ -244,6 +257,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
 
         public static NightWindow Read(JsonObject json)
         {
+            json.AllowOnly("a window", "from", "to", "gap", "angle", "cap", "until");
             var window = new NightWindow
             {
                 From = int.Parse(json.Text("from")),
@@ -274,9 +288,19 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             return rules;
         }
 
+        /// <summary>The rules without those of one prayer, at every latitude.</summary>
+        public NightRules Without(PrayerType prayer) => new NightRules
+        {
+            Fajr = prayer == PrayerType.Fajr ? null : Fajr,
+            Isha = prayer == PrayerType.Isha ? null : Isha,
+            Below = Below?.Without(prayer),
+            BelowLatitude = BelowLatitude
+        };
+
         public static NightRules Read(JsonObject json)
         {
             if (json == null) return null;
+            json.AllowOnly("the night rules", "fajr", "isha", "below_lat", "lat");
             JsonObject below = json.Object("below_lat");
             return new NightRules
             {
@@ -322,6 +346,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
 
         public static AdhanHabit Read(JsonObject json)
         {
+            json.AllowOnly("an adhan habit", "fixed", "anchor", "offset_min", "when");
             var habit = new AdhanHabit();
             if (json.Has("fixed"))
             {
@@ -340,10 +365,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
                 return habit;
             }
             JsonObject when = json.Object("when");
+            when.AllowOnly("the season of an adhan habit", "from", "to", "weekday");
             if (when.Has("weekday"))
             {
                 habit.When = Season.Weekday;
                 habit.IsoWeekday = (int)when.Number("weekday", 0);
+                if (habit.IsoWeekday < 1 || habit.IsoWeekday > 7) throw new FormatException("A weekday must be 1 to 7.");
             }
             else
             {
@@ -358,7 +385,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         public static double ReadClock(string text)
         {
             string[] parts = text.Split(':');
-            return int.Parse(parts[0]) * 60 + int.Parse(parts[1]);
+            int hour = int.Parse(parts[0]), minute = int.Parse(parts[1]);
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) throw new FormatException($"\"{text}\" is not a clock time.");
+            return hour * 60 + minute;
         }
     }
 }

@@ -48,6 +48,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             else if (ownPolarDays)
             {
                 start = NorwayCalendar.Compute(day, withPolarDays: polar == null);
+                ApplyChangedValues(start, method, day, isRamadan);
                 start.Sunset = SunTimes.Plain(day).Maghrib;
             }
             else
@@ -87,6 +88,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             if (calendar != WholeDayCalendar.None)
             {
                 DayTimes whole = calendar == WholeDayCalendar.Norway ? NorwayCalendar.Compute(day) : DiyanetCalendar.Compute(day);
+                ApplyChangedValues(whole, method, day, isRamadan);
                 whole.Sunset = plain.Maghrib;
                 return whole;
             }
@@ -97,7 +99,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             ApplyNightRule(night?.Fajr, method, times, day, plain, PrayerType.Fajr);
             ApplyNightRule(night?.Isha, method, times, day, plain, PrayerType.Isha);
 
-            if (double.IsNaN(times.Maghrib) && method.MaghribAngle.HasValue)
+            if (double.IsNaN(times.Maghrib) && method.MaghribAngle.HasValue && method.MaghribIsNeverLimited)
             {
                 // A Shia preset's Maghrib where dusk never gets that deep: the share of the night it has at latitude 45.
                 var rule = new NightRule { Kind = NightRuleKind.ReferenceShare, Value = ReferenceLatitude, Angle = method.MaghribAngle.Value };
@@ -111,6 +113,18 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 times.MarkEstimated(PrayerType.Isha);
             }
             return times;
+        }
+
+        /// <summary>Puts the prayers whose value the user changed into the times of a whole-day calendar.</summary>
+        private static void ApplyChangedValues(DayTimes times, PrayerMethod method, in PlaceDay day, bool isRamadan)
+        {
+            if (method.OutsideCalendar.Count == 0) return;
+            DayTimes own = StartTimes(WithoutCalendar(method), day, isRamadan);
+            foreach (PrayerType prayer in method.OutsideCalendar)
+            {
+                times[prayer] = own[prayer];
+                times.Estimated[(int)prayer] = own.Estimated[(int)prayer];
+            }
         }
 
         private static SunRequest Request(PrayerMethod method, bool isRamadan)
