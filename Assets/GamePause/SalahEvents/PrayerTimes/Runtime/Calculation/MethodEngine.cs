@@ -291,8 +291,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 if (habit == null) continue;
                 if (habit.FixedClock.HasValue)
                 {
-                    // An adhan before the prayer's time is not valid.
-                    if (pair.Key == PrayerType.Dhuhr && start.Dhuhr >= habit.FixedClock.Value) continue;
+                    // An adhan before the prayer's time is not valid, nor one after Asr has begun, on a day a polar rule moved.
+                    double clock = habit.FixedClock.Value;
+                    if (pair.Key == PrayerType.Dhuhr &&
+                        (start.Dhuhr >= clock || clock >= start.Asr && start.Asr > start.Dhuhr)) continue;
                     adhan[pair.Key] = habit.FixedClock.Value;
                     adhan.Estimated[(int)pair.Key] = false;
                     continue;

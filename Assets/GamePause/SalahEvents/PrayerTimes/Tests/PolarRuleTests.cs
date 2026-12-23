@@ -98,6 +98,27 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             CollectionAssert.AreEqual(new[] { true, true, false, true, true, true }, times.Estimated);
         }
 
+        // events.compute; Isha's angle is the larger one here and decides the latitude.
+        [Test]
+        public void Nearest_NeedsIshaAsWellAsFajr()
+        {
+            PrayerMethod method = PrayerMethod.Read(JsonText.ParseObject(
+                "{\"parameters\":{\"fajr_angle\":15,\"isha_angle\":18,\"asr_school\":\"standard\"}}"));
+
+            Assert.AreEqual("00:45 02:45 10:46 15:01 18:47 21:10",
+                AdhanHabitTests.Format(Engine(method, PolarRule.Read(Rules.Object("nearest")), "2027-06-21", 69.65, 18.96, false).Adhan));
+        }
+
+        // events.compute: "from_latitude" limits only days that have a sunrise and sunset.
+        [Test]
+        public void DayWithoutSunset_BelowFromLatitude_StillFollowsTheRule()
+        {
+            PolarRule rule = PolarRule.Read(JsonText.ParseObject(
+                "{\"when\":\"no_sun\",\"from_latitude\":66,\"method\":\"latitude\",\"latitude\":55}"));
+
+            Assert.AreEqual("00:05 02:05 10:46 15:16 19:27 21:20 P", Compute(rule, "2027-06-21", 65.9, 18.96));
+        }
+
         // Novy Urengoy, the last days before the midnight sun: events.compute(METHOD, "2027-07-02", 66.083, 76.633,
         // "Asia/Yekaterinburg", polar "nearest", minutes {"fajr": -20, "sunrise": -20})
         [Test]

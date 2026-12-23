@@ -56,7 +56,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Fajr and Isha on short nights, instead of the city's own rule or whole-day calendar.</summary>
         public HighLatitudeRule? NightRule;
 
-        /// <summary>The rule for days without sunrise or sunset, instead of the city's.</summary>
+        /// <summary>
+        /// The rule for days without sunrise or sunset, instead of the city's. Egypt and ShortDays also cover very short and
+        /// very long days, Diyanet the whole year in the far north.
+        /// </summary>
         public PolarEstimationRule? PolarRule;
 
         /// <summary>A polar rule with the user's own numbers. Wins over <see cref="PolarRule"/>.</summary>

@@ -54,11 +54,31 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         }
 
         [Test]
+        public void FixedDhuhr_NeverOnceAsrHasBegun()
+        {
+            // Asr begins at 15:42.
+            Assert.AreEqual("04:14 05:39 15:41 15:42 19:06 20:26",
+                Format(Compute("{'dhuhr':[{'fixed':'15:41'}]}", "2027-06-21").Adhan));
+            Assert.AreEqual("04:14 05:39 12:23 15:42 19:06 20:26",
+                Format(Compute("{'dhuhr':[{'fixed':'15:43'}]}", "2027-06-21").Adhan));
+        }
+
+        [Test]
         public void Anchor_IsTheTimeBeforeAnyHabit()
         {
             const string habits = "{'maghrib':[{'anchor':'maghrib','offset_min':10}],'isha':[{'anchor':'maghrib','offset_min':60}]}";
 
             Assert.AreEqual("04:14 05:39 12:23 15:42 19:16 20:06", Format(Compute(habits, "2027-06-21").Adhan));
+        }
+
+        // events.compute; the data has neither yet.
+        [TestCase("{}", "'offsets_min':{'maghrib':5}", false, "05:34 06:48 12:35 15:53 18:26 19:31")]
+        [TestCase("{'isha':[{'anchor':'sunset','offset_min':100}]}", "'offsets_min':{'maghrib':5}", false, "05:34 06:48 12:35 15:53 18:26 20:01")]
+        [TestCase("{}", "'ramadan':[{'offset_min':{'isha':30,'fajr':-5}}]", true, "05:29 06:48 12:35 15:53 18:21 20:01")]
+        [TestCase("{}", "'ramadan':[{'offset_min':{'isha':30,'fajr':-5}}]", false, "05:34 06:48 12:35 15:53 18:21 19:31")]
+        public void SunsetAnchorAndRamadanMinutes_EqualReference(string habits, string parameters, bool isRamadan, string expected)
+        {
+            Assert.AreEqual(expected, Format(Compute(habits, "2027-02-20", isRamadan, parameters: parameters).Adhan));
         }
 
         [Test]
@@ -86,9 +106,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             return $"{minutes / 60:00}:{minutes % 60:00}";
         }));
 
-        private static EngineDay Compute(string habits, string date, bool isRamadan = false, double[] minutes = null, double latitude = 21.4)
+        private static EngineDay Compute(string habits, string date, bool isRamadan = false, double[] minutes = null, double latitude = 21.4,
+            string parameters = "'offsets_min':{}")
         {
-            string json = "{'parameters':{'fajr_angle':18,'isha_angle':17,'asr_school':'standard'},'adhan':" + habits + "}";
+            string json = "{'parameters':{'fajr_angle':18,'isha_angle':17,'asr_school':'standard'," + parameters + "},'adhan':" + habits + "}";
             DateTime day = DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
             return MethodEngine.Compute(PrayerMethod.Read(JsonText.ParseObject(json.Replace('\'', '"'))),
                 new PlaceDay(day, latitude, 39.8, LocalClock.Fixed(TimeSpan.FromHours(3))), new PolarRule(), isRamadan, minutes);

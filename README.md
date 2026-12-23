@@ -55,7 +55,8 @@ DateTime fajrBegins = day.Start.Fajr;                                    // when
 DateTime maghribLocal = day.GetLocalAdhan(PrayerType.Maghrib);           // clock time at the place
 ```
 
-`Adhan` and `Start` differ where mosques call later than the time begins, for example at a fixed clock time.
+`Adhan` and `Start` differ where mosques call later (or, seldom, earlier) than the time begins, for example at a fixed clock time. A fixed Dhuhr is never before
+its time, nor after Asr has begun.
 
 **How sure a method is.** `place.City.Basis` says it. Show it to the user. 569 cities have a method checked against a local
 timetable (`OwnSource`), 1 has stated values (`Stated`), 635 use another source of their country (`SameCountry`), and 332
@@ -99,7 +100,7 @@ Its `DECISIONS.md` has the evidence for every method.
 
 ### Checked against the Python reference
 
-`Tools/build_reference.py` runs the dataset's own Python code (1.0.1 with its corrections D-176 and D-177, which change no default time) and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
+`Tools/build_reference.py` runs the dataset's own Python code (1.0.1 with its corrections D-176 to D-178, which change no default time) and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
 compares the calculator with it. All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
 match to the minute, except 41 days with polar rules at made-up places, where Python gives times out of order (36; the other
 four times match) or fails (5). The calculator gives six times in order there too.
@@ -149,7 +150,7 @@ The user, or a preset, can choose a `HighLatitudeRule` instead:
 | `NightFractionAt45` | Fajr/Isha take the same fraction of the night as at 45° on the same meridian | Islamic Fiqh Council (MWL), 9th session, Rajab 1406 AH, decree 8, region 2 |
 | `SeventhOfNight` | Limits Fajr/Isha to 1/7 of the night | Hanafi authorities (Ashraf Ali Thanwi, Ibn ʿĀbidīn); Moonsighting Committee |
 | `MiddleOfNight` | Limits Fajr/Isha to half the night | Bulghār practice reported by Ibn ʿĀbidīn / al-Marjānī. No institutional ruling found. |
-| `None` | No limit. An unreached Fajr or Isha takes the same fraction of the night as at 45°, or as at the nearest latitude that has it when the polar rule looks for the nearest place | As `NightFractionAt45` |
+| `None` | No limit. An unreached Fajr or Isha takes the same fraction of the night as at 45°, or as at the nearest latitude that has both when the polar rule looks for the nearest place | As `NightFractionAt45` |
 
 **No sunrise or sunset (polar day or night).** `PolarEstimationRule`, or `CustomPolarRule` with the user's own numbers:
 

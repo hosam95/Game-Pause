@@ -9,7 +9,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         /// <summary>
         /// No limit. A Fajr or Isha the sun never reaches takes the same fraction of the local night as at latitude 45°,
         /// or, with <see cref="PolarEstimationRule.NearestNormalLatitude"/> or <see cref="ShiaMarja.Sistani"/>,
-        /// as at the nearest whole latitude (not below 45°) where the sun reaches it.
+        /// as at the nearest whole latitude (not below 45°) where the sun reaches both.
         /// </summary>
         None = 0,
 

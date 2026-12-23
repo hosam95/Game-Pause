@@ -215,7 +215,18 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
 
             AssertInOrder(nearestTimes);
             Assert.IsFalse(AllSixTimesEqual(nearestTimes, referenceTimes),
-                "The nearest normal latitude (below 45 degrees) must give different times than the 45-degree reference");
+                "The nearest normal latitude must give different times than the 45-degree reference");
+        }
+
+        // events.compute with the night rule "ref_share" at the nearest whole latitude where the sun reaches both angles
+        [Test]
+        public void Calculate_ReykjavikSolsticeWithNoneAndNearest_UsesTheNearestNightShare()
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, highLatitudeRule: HighLatitudeRule.None,
+                polarEstimationRule: PolarEstimationRule.NearestNormalLatitude).Calculate(new DateTime(2027, 6, 21), new GeographicCoordinates(64.15, -21.94));
+
+            Assert.That(times.Fajr, Is.EqualTo(new DateTime(2027, 6, 21, 1, 44, 0)).Within(30).Seconds, "02:03 at 45 degrees");
+            Assert.That(times.Isha, Is.EqualTo(new DateTime(2027, 6, 22, 1, 6, 0)).Within(30).Seconds, "00:52 at 45 degrees");
         }
 
         // ----- 9. Year sweep: every polar estimation rule keeps the times in order -----

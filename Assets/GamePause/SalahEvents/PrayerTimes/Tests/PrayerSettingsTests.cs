@@ -223,6 +223,49 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
 
         // ----- Ramadan -----
 
+        // First day of Ramadan and of Shawwal, checked with a separate calculation of the moon by the Umm al-Qura rule
+        [TestCase("2027-02-08", "2027-03-09")]
+        [TestCase("2028-01-28", "2028-02-26")]
+        [TestCase("2029-01-16", "2029-02-14")]
+        [TestCase("2030-01-05", "2030-02-04")]
+        [TestCase("2030-12-26", "2031-01-24")]
+        [TestCase("2031-12-15", "2032-01-14")]
+        [TestCase("2032-12-04", "2033-01-02")]
+        [TestCase("2033-11-23", "2033-12-23")]
+        [TestCase("2034-11-12", "2034-12-12")]
+        [TestCase("2035-11-01", "2035-12-01")]
+        [TestCase("2036-10-20", "2036-11-19")]
+        [TestCase("2037-10-10", "2037-11-08")]
+        [TestCase("2038-09-30", "2038-10-29")]
+        [TestCase("2039-09-19", "2039-10-19")]
+        [TestCase("2040-09-07", "2040-10-07")]
+        [TestCase("2041-08-28", "2041-09-26")]
+        [TestCase("2042-08-17", "2042-09-15")]
+        [TestCase("2043-08-06", "2043-09-04")]
+        [TestCase("2044-07-26", "2044-08-24")]
+        [TestCase("2045-07-15", "2045-08-14")]
+        public void RamadanCalendar_FirstAndLastDay(string first, string after)
+        {
+            DateTime start = DateTime.Parse(first), end = DateTime.Parse(after);
+
+            Assert.IsFalse(RamadanCalendar.IsRamadan(start.AddDays(-1)));
+            for (DateTime day = start; day < end; day = day.AddDays(1)) Assert.IsTrue(RamadanCalendar.IsRamadan(day), day.ToString("d"));
+            Assert.IsFalse(RamadanCalendar.IsRamadan(end));
+        }
+
+        // events.from_release
+        [TestCase("2027-02-07", "19:13")]
+        [TestCase("2027-02-08", "19:43")]
+        [TestCase("2027-03-08", "19:59")]
+        [TestCase("2027-03-09", "19:30")]
+        public void Riyadh_IshaFollowsTheCalendarByItself(string date, string isha)
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings())
+                .Calculate(DateTime.Parse(date), _database.PlaceOf(_database.FindCity(Riyadh)));
+
+            Assert.AreEqual(isha, day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
         [Test]
         public void IsRamadan_Automatic_FollowsTheCalendarAndTheShift()
         {
@@ -497,6 +540,54 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
 
             Assert.AreEqual(maghrib, day.GetLocalAdhan(PrayerType.Maghrib).ToString("HH:mm"));
             Assert.AreEqual(isha, day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
+        // events.compute: Egypt's rule moves Asr before the mosques' fixed Dhuhr at 13:20 in summer.
+        [TestCase("2028-06-05", PolarEstimationRule.Egypt, "09:40", "13:52")]
+        [TestCase("2028-06-05", null, "13:20", null)]
+        [TestCase("2028-03-05", PolarEstimationRule.Egypt, "13:20", null)]
+        public void Polar_SaintPetersburg_DhuhrIsNotCalledOnceAsrHasBegun(string date, PolarEstimationRule? rule, string dhuhr, string asr)
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { PolarRule = rule })
+                .Calculate(DateTime.Parse(date), _database.PlaceOf(_database.FindCity("RU/saint-petersburg")));
+
+            Assert.AreEqual(dhuhr, day.GetLocalAdhan(PrayerType.Dhuhr).ToString("HH:mm"));
+            if (asr != null) Assert.AreEqual(asr, day.GetLocalAdhan(PrayerType.Asr).ToString("HH:mm"));
+        }
+
+        [TestCase("NO/troms")]             // midnight sun: no local dawn
+        [TestCase("RU/saint-petersburg")]  // over 18 hours, and the sun never reaches the angle
+        public void Polar_EgyptWithoutALocalDawn_FlagsFajr(string city)
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings { PolarRule = PolarEstimationRule.Egypt })
+                .Calculate(new DateTime(2027, 6, 21), _database.PlaceOf(_database.FindCity(city)));
+
+            Assert.IsTrue(day.Start.IsEstimated(PrayerType.Fajr));
+        }
+
+        // events.compute at latitude 48, the nearest that has both; latitude 45 gives other times.
+        [Test]
+        public void Preset_NoneAndNearest_UsesTheNearestNightShare()
+        {
+            PrayerPlace place = _database.PlaceOf(_database.FindCity("IS/reykjavik"));
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings
+            {
+                Preset = CalculationMethod.MuslimWorldLeague, NightRule = HighLatitudeRule.None, PolarRule = PolarEstimationRule.NearestNormalLatitude
+            }).Calculate(new DateTime(2027, 6, 21), place);
+
+            Assert.AreEqual("01:44", day.GetLocalAdhan(PrayerType.Fajr).ToString("HH:mm"));
+            Assert.AreEqual("01:05", day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
+        // The sun position of the day's start gives no sunset here, so latitude 45 fills it.
+        [Test]
+        public void Polar_FilledTimeIsFlagged()
+        {
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings())
+                .Calculate(new DateTime(2028, 7, 1), _database.PlaceOf(_database.FindCity("RU/novy-urengoy")));
+
+            Assert.IsTrue(day.Start.IsEstimated(PrayerType.Maghrib));
+            Assert.IsFalse(day.Start.IsEstimated(PrayerType.Dhuhr));
         }
 
         [Test]

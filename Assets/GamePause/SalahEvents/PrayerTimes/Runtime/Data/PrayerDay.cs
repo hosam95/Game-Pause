@@ -10,8 +10,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         public DailyPrayerTimes Adhan { get; }
 
         /// <summary>
-        /// When each prayer's time begins, before mosque habits and the user's minutes. Fasting begins at this Fajr,
-        /// even where the adhan is later.
+        /// When each prayer's time begins, before mosque habits and the user's minutes. Fajr's adhan can be later, but not in
+        /// Ramadan; in Port Louis it is then ten minutes earlier, at the printed end of eating (the dataset's decision D-148).
         /// </summary>
         public DailyPrayerTimes Start { get; }
 
