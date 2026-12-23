@@ -7,7 +7,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
     public enum HighLatitudeRule
     {
         /// <summary>
-        /// No adjustment. Times the sun never reaches are estimated with <see cref="PolarEstimationRule"/>.
+        /// No limit. A Fajr or Isha the sun never reaches takes the same fraction of the local night as at latitude 45°,
+        /// or, with <see cref="PolarEstimationRule.NearestNormalLatitude"/> or <see cref="ShiaMarja.Sistani"/>,
+        /// as at the nearest whole latitude (not below 45°) where the sun reaches it.
         /// </summary>
         None = 0,
 
@@ -31,7 +33,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
 
         /// <summary>
         /// When Fajr or Isha is not reached, it takes the same fraction of the local night as at
-        /// latitude 45° on the same meridian. Islamic Fiqh Council (Muslim World League), 9th session,
+        /// latitude 45° on the same meridian, counted from sunset and sunrise. Islamic Fiqh Council (Muslim World League), 9th session,
         /// Rajab 1406 AH, decree 8, region 2.
         /// </summary>
         NightFractionAt45 = 4

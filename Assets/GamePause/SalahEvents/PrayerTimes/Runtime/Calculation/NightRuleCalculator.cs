@@ -15,7 +15,10 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
 
         /// <param name="plain">The place's plain sun times (<see cref="SunTimes.Plain"/>) of the day.</param>
         /// <param name="morning">True for Fajr, false for Isha (or an evening twilight in general).</param>
-        /// <param name="estimated">Whether the rule, and not the sun's angle, decided.</param>
+        /// <param name="estimated">
+        /// Whether a limit decided, or the sun does not reach the angle. A printed gap (a curve or a window) on a day
+        /// that has the angle is a local time like any other.
+        /// </param>
         /// <returns>The gap in minutes, or NaN when the rule gives none.</returns>
         public static double Gap(NightRule rule, in PlaceDay day, DayTimes plain, bool morning, out bool estimated)
         {
@@ -32,7 +35,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 case NightRuleKind.Angle:
                     return angleGap;
                 case NightRuleKind.Window:
-                    return Window(rule.Windows, day, plain, angleGap, night, morning);
+                    return Window(rule.Windows, day, plain, angleGap, night, morning, ref estimated);
                 case NightRuleKind.AngleBased:
                     limit = rule.Angle / 60 * night;
                     break;
@@ -84,7 +87,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             return factors[0] + gap;
         }
 
-        private static double Window(NightWindow[] windows, in PlaceDay day, DayTimes plain, double angleGap, double night, bool morning)
+        private static double Window(NightWindow[] windows, in PlaceDay day, DayTimes plain, double angleGap, double night,
+            bool morning, ref bool estimated)
         {
             int date = day.MonthDay;
             foreach (NightWindow window in windows)
@@ -92,12 +96,14 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 if (date < window.From || date > window.To) continue;
                 if (window.Gap != null) return Polynomial(window.Gap, night);
 
-                double gap = AngleGap(day, plain, window.Angle, morning);
+                double ownAngleGap = AngleGap(day, plain, window.Angle, morning);
+                double gap = ownAngleGap;
                 if (window.CapMinutes.HasValue) gap = Smaller(gap, window.CapMinutes.Value);
                 if (window.UntilClock.HasValue)
                 {
                     gap = Smaller(gap, morning ? plain.Sunrise - window.UntilClock.Value : window.UntilClock.Value - plain.Maghrib);
                 }
+                estimated = double.IsNaN(ownAngleGap) || gap < ownAngleGap;
                 return gap;
             }
             // Where the sun does not reach the angle on a day next to the season, the nearest end of the season counts.

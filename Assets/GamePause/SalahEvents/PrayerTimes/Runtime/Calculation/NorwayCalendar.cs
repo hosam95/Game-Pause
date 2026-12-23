@@ -60,7 +60,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 if (!double.IsNaN(times.Fajr) && !double.IsNaN(times.Sunrise)) // its spring clock time can pass the sunrise
                 {
                     double noon = times.Dhuhr;
-                    times.Fajr = noon - Math.Max(DayTimes.Wrap(noon - times.Fajr), DayTimes.Wrap(noon - times.Sunrise) + 60);
+                    double beforeNoon = DayTimes.Wrap(noon - times.Fajr), atLeast = DayTimes.Wrap(noon - times.Sunrise) + 60;
+                    times.Fajr = noon - Math.Max(beforeNoon, atLeast);
+                    if (atLeast > beforeNoon) times.MarkEstimated(PrayerType.Fajr);
                 }
                 return times;
             }
@@ -75,7 +77,11 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             }
             result.Asr = result.Dhuhr + TromsoAsrShare * (result.Maghrib - result.Dhuhr);
             if (result.Estimated[(int)PrayerType.Maghrib]) result.MarkEstimated(PrayerType.Asr);
-            if (result.Sunrise <= result.Fajr) result.Sunrise = result.Fajr + 60; // keeps the day in order
+            if (result.Sunrise <= result.Fajr) // keeps the day in order
+            {
+                result.Sunrise = result.Fajr + 60;
+                result.MarkEstimated(PrayerType.Sunrise);
+            }
             return result;
         }
 
@@ -111,6 +117,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             if (!times.HasSunriseAndSunset) return times;
             times.Maghrib += 5;
             if (times.Isha < times.Maghrib) times.Isha += DayTimes.Day;
+            double fajrByAngle = times.Fajr, ishaByAngle = times.Isha;
 
             if (monthDay >= 315 && monthDay <= 930)
             {
@@ -125,6 +132,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 times.Isha = Math.Max(times.Maghrib + 40, double.IsNaN(times.Isha) ? onLine : Math.Min(onLine, times.Isha));
             }
             if (!double.IsNaN(times.Fajr) && index != Tromso) times.Fajr = Math.Min(times.Fajr, times.Sunrise - 60);
+            if (times.Fajr != fajrByAngle) times.MarkEstimated(PrayerType.Fajr);
+            if (times.Isha != ishaByAngle) times.MarkEstimated(PrayerType.Isha);
             return times;
         }
 

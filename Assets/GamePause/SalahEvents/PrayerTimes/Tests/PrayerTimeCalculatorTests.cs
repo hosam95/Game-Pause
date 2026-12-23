@@ -112,6 +112,17 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual(plain.Maghrib, adjusted.Maghrib, "Maghrib should be unchanged");
         }
 
+        [Test]
+        public void Calculate_AdjustmentsThatWouldSwapPrayers_KeepsOrder()
+        {
+            DailyPrayerTimes times = new PrayerTimeCalculator(
+                    CalculationMethod.MuslimWorldLeague, adjustments: new PrayerTimeAdjustments(fajr: 200, isha: -200))
+                .Calculate(CairoDate, Cairo);
+
+            Assert.AreEqual(times.Sunrise, times.Fajr);
+            Assert.AreEqual(times.Maghrib, times.Isha);
+        }
+
         // ----- Umm Al-Qura Isha interval -----
 
         [Test]

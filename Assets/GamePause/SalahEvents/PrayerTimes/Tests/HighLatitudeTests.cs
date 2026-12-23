@@ -116,17 +116,76 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             AssertEqualTimes(polar, reference);
         }
 
+        // The numbers are the reference code's (methods/events.py, polar_times) for a plain 18°/17° method.
+
         [Test]
-        public void Calculate_LongyearbyenWinterWithMecca_TimesEqualReferenceAtMeccaLatitude()
+        public void Calculate_ReykjavikShortDayWithEgypt_LocalFajrThenMeccaIntervals()
         {
-            PrayerTimeCalculator calculator = new PrayerTimeCalculator(
-                CalculationMethod.MuslimWorldLeague, polarEstimationRule: PolarEstimationRule.Mecca);
+            PrayerTimeCalculator egypt = new PrayerTimeCalculator(
+                CalculationMethod.MuslimWorldLeague, polarEstimationRule: PolarEstimationRule.Egypt);
+            DateTime date = new DateTime(2026, 12, 21); // sunrise to sunset is 4.1 hours
+
+            DailyPrayerTimes times = egypt.Calculate(date, Reykjavik);
+            DailyPrayerTimes local = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague).Calculate(date, Reykjavik);
+            DailyPrayerTimes mecca = new PrayerTimeCalculator(CalculationMethod.UmmAlQura)
+                .Calculate(date, new GeographicCoordinates(21.4225, 39.8262), isRamadan: false);
+
+            Assert.AreEqual(local.Fajr, times.Fajr);
+            Assert.IsFalse(times.IsEstimated(PrayerType.Fajr));
+            foreach (PrayerType prayer in new[]
+                     { PrayerType.Sunrise, PrayerType.Dhuhr, PrayerType.Asr, PrayerType.Maghrib, PrayerType.Isha })
+            {
+                Assert.AreEqual((mecca.Get(prayer) - mecca.Fajr).TotalMinutes, (times.Get(prayer) - times.Fajr).TotalMinutes,
+                    0.001, $"Interval from Fajr to {prayer}");
+                Assert.IsTrue(times.IsEstimated(prayer), prayer.ToString());
+            }
+            AssertMinutes(times, 473.78, 555.50, 880.41, 1064.42, 1205.32, 1295.32);
+        }
+
+        [Test]
+        public void Calculate_EgyptOnDayOfSixToEighteenHours_TimesAreLocal()
+        {
+            DateTime date = new DateTime(2026, 3, 20);
+            AssertEqualTimes(
+                new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, polarEstimationRule: PolarEstimationRule.Egypt)
+                    .Calculate(date, Tromso),
+                new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague).Calculate(date, Tromso));
+        }
+
+        [Test]
+        public void Calculate_ShortDays_UsesLatitude45OnShortDaysFromLatitude66Only()
+        {
+            PrayerTimeCalculator shortDays = new PrayerTimeCalculator(
+                CalculationMethod.MuslimWorldLeague, polarEstimationRule: PolarEstimationRule.ShortDays);
+            PrayerTimeCalculator standard = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague);
+            DateTime shortDay = new DateTime(2026, 1, 20); // Tromsø has sunrise and sunset, 2.7 hours apart
+
+            DailyPrayerTimes tromso = shortDays.Calculate(shortDay, Tromso);
+
+            AssertEqualTimes(tromso, standard.Calculate(shortDay, new GeographicCoordinates(45.0, Tromso.Longitude)));
+            AssertMinutes(tromso, 272.38, 375.70, 655.18, 794.60, 935.18, 1032.65);
+            Assert.IsFalse(AllSixTimesEqual(tromso, standard.Calculate(shortDay, Tromso)),
+                "The default rule keeps the local times of this day");
+            // Reykjavik's day is under six hours too, but it is south of latitude 66.
+            AssertEqualTimes(shortDays.Calculate(shortDay, Reykjavik), standard.Calculate(shortDay, Reykjavik));
+        }
+
+        [Test]
+        public void Calculate_Diyanet_UsesItsCalendarAllYearFromLatitude66Only()
+        {
+            PrayerTimeCalculator diyanet = new PrayerTimeCalculator(
+                CalculationMethod.MuslimWorldLeague, polarEstimationRule: PolarEstimationRule.Diyanet);
+            PrayerTimeCalculator standard = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague);
+
+            AssertMinutes(diyanet.Calculate(new DateTime(2026, 3, 20), Tromso),
+                121.99, 278.05, 656.66, 819.30, 1025.56, 1163.04);
+            // The polar night: a day of five hours, with Asr at Dhuhr as Diyanet prints it.
+            AssertMinutes(diyanet.Calculate(new DateTime(2026, 12, 21), Tromso),
+                328.12, 497.22, 647.22, 647.22, 797.22, 931.02);
+            AssertMinutes(diyanet.Calculate(new DateTime(2026, 6, 21), Tromso),
+                17.37, 80.99, 650.99, 961.62, 1220.99, 1277.55);
             DateTime date = new DateTime(2026, 12, 21);
-
-            DailyPrayerTimes polar = calculator.Calculate(date, Longyearbyen);
-            DailyPrayerTimes reference = calculator.Calculate(date, new GeographicCoordinates(21.4225, 15.6267));
-
-            AssertEqualTimes(polar, reference);
+            AssertEqualTimes(diyanet.Calculate(date, Reykjavik), standard.Calculate(date, Reykjavik));
         }
 
         [Test]
@@ -183,7 +242,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
                             CalculationMethod.MuslimWorldLeague, polarEstimationRule: rule);
 
                         DailyPrayerTimes times = calculator.Calculate(date, place);
-                        AssertInOrder(times);
+                        // Diyanet prints Asr with Dhuhr in the polar night, and just before it local times can meet.
+                        bool canMeet = rule == PolarEstimationRule.Diyanet || rule == PolarEstimationRule.NearestNormalLatitude;
+                        AssertInOrder(times, canMeet);
                     }
                 }
             }
@@ -320,12 +381,17 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         // ----- Helpers -----
 
         /// <summary>Fajr &lt; Sunrise &lt; Dhuhr &lt; Asr &lt; Maghrib &lt;= Isha.</summary>
-        private static void AssertInOrder(DailyPrayerTimes times)
+        private static void AssertInOrder(DailyPrayerTimes times, bool asrCanMeetItsNeighbours = false)
         {
             Assert.Less(times.Fajr, times.Sunrise, "Fajr < Sunrise");
             Assert.Less(times.Sunrise, times.Dhuhr, "Sunrise < Dhuhr");
-            Assert.Less(times.Dhuhr, times.Asr, "Dhuhr < Asr");
-            Assert.Less(times.Asr, times.Maghrib, "Asr < Maghrib");
+            Assert.LessOrEqual(times.Dhuhr, times.Asr, "Dhuhr <= Asr");
+            Assert.LessOrEqual(times.Asr, times.Maghrib, "Asr <= Maghrib");
+            if (!asrCanMeetItsNeighbours)
+            {
+                Assert.AreNotEqual(times.Dhuhr, times.Asr, "Dhuhr < Asr");
+                Assert.AreNotEqual(times.Asr, times.Maghrib, "Asr < Maghrib");
+            }
             Assert.LessOrEqual(times.Maghrib, times.Isha, "Maghrib <= Isha");
         }
 
@@ -337,6 +403,16 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual(left.Asr, right.Asr, "Asr");
             Assert.AreEqual(left.Maghrib, right.Maghrib, "Maghrib");
             Assert.AreEqual(left.Isha, right.Isha, "Isha");
+        }
+
+        /// <summary>Compares with minutes after 00:00 UTC, given to a hundredth of a minute.</summary>
+        private static void AssertMinutes(DailyPrayerTimes times, params double[] expected)
+        {
+            for (int i = 0; i < expected.Length; i++)
+            {
+                PrayerType prayer = (PrayerType)i;
+                Assert.AreEqual(expected[i], (times.Get(prayer) - times.Date).TotalMinutes, 0.006, prayer.ToString());
+            }
         }
 
         private static bool AllSixTimesEqual(DailyPrayerTimes left, DailyPrayerTimes right)

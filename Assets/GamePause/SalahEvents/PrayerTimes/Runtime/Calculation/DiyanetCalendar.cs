@@ -34,6 +34,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             public double Rise, Set;                // printed, with the shortest day and night
             public double NightBefore, NightAfter;
             public double Fajr, Isha;               // printed
+            public bool DayIsEstimated;             // no sunrise, or the shortest day or night replaced it
+            public bool AsrIsEstimated;
 
             /// <summary>A third of the night (Maghrib to Fajr) of a day with a true Fajr.</summary>
             public double Third => (NightBefore - (Rise - TrueFajr)) / 3;
@@ -54,7 +56,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             };
             if (entry.Fajr != entry.TrueFajr) times.MarkEstimated(PrayerType.Fajr);
             if (entry.Isha != entry.TrueIsha) times.MarkEstimated(PrayerType.Isha);
-            if (double.IsNaN(entry.TrueSunrise)) times.MarkEstimated(PrayerType.Sunrise, PrayerType.Asr, PrayerType.Maghrib);
+            if (entry.DayIsEstimated) times.MarkEstimated(PrayerType.Sunrise, PrayerType.Maghrib);
+            if (entry.AsrIsEstimated) times.MarkEstimated(PrayerType.Asr);
             return times;
         }
 
@@ -110,7 +113,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 request.FajrAngle = FajrAngle + AngleMargin;
                 if (double.IsNaN(SunTimes.Compute(day, request).Fajr)) sun.Fajr = double.NaN;
             }
-            double noon = sun.Dhuhr;
+            // The whole year around the same noon: next to longitude 180 it would jump a day at midnight UTC.
+            double usualNoon = DayTimes.Day / 2 - 4 * day.Longitude;
+            double noon = usualNoon + DayTimes.Wrap(sun.Dhuhr - usualNoon + DayTimes.Day / 2) - DayTimes.Day / 2;
             return new Entry
             {
                 Date = day.Date,
@@ -131,12 +136,18 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             if (double.IsNaN(entry.TrueSunrise))
             {
                 length = summerHalf ? DayTimes.Day - ShortestSpan : ShortestSpan;
-                if (!summerHalf) entry.Asr = middle - AsrMargin; // polar night: Asr with Dhuhr, as Diyanet prints
+                entry.DayIsEstimated = true;
+                if (!summerHalf)
+                {
+                    entry.Asr = middle - AsrMargin; // polar night: Asr with Dhuhr, as Diyanet prints
+                    entry.AsrIsEstimated = true;
+                }
             }
             else
             {
                 double rise = entry.TrueSunrise + SunriseMargin, set = entry.TrueMaghrib + MaghribMargin;
                 length = Math.Min(Math.Max(set - rise, ShortestSpan), DayTimes.Day - ShortestSpan);
+                entry.DayIsEstimated = length != set - rise;
                 if (length != ShortestSpan) middle = (set + rise) / 2;
             }
             entry.Rise = middle - length / 2;

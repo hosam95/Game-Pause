@@ -28,6 +28,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
     {
         private const double ReferenceLatitude = 45;
 
+        // Next to the midnight sun a sunrise, with its margin, can come more than 12 hours before Dhuhr.
+        private const double LongestMorningGap = 960;
+
         /// <param name="polar">The rule for polar days; null when the city's own calendar has them.</param>
         /// <param name="minutes">The user's minutes, in <see cref="PrayerType"/> order.</param>
         public static EngineDay Compute(PrayerMethod method, in PlaceDay day, PolarRule polar, bool isRamadan, double[] minutes)
@@ -174,8 +177,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 case PolarTimes.DiyanetCalendar:
                     times = DiyanetCalendar.Compute(day);
                     times.Sunset = times.Maghrib;
-                    times.MarkEstimated(PrayerType.Fajr, PrayerType.Sunrise, PrayerType.Asr, PrayerType.Maghrib, PrayerType.Isha);
-                    return times;
+                    return times; // it follows the local sun and marks what it estimates
 
                 case PolarTimes.MeccaIntervals:
                     return MeccaDay(rule, method, day, isRamadan);
@@ -221,10 +223,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
         private static DayTimes MeccaDay(PolarRule rule, PrayerMethod method, in PlaceDay day, bool isRamadan)
         {
             double fajr;
-            bool localDawn = true;
+            bool estimatedDawn = false;
             if (SunTimes.Plain(day).HasSunriseAndSunset)
             {
-                fajr = StartTimes(method, day, isRamadan).Fajr; // with the source's own rule for a missing dawn
+                DayTimes local = StartTimes(method, day, isRamadan); // with the source's own rule for a missing dawn
+                fajr = local.Fajr;
+                estimatedDawn = local.Estimated[(int)PrayerType.Fajr];
             }
             else
             {
@@ -232,7 +236,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             }
             if (double.IsNaN(fajr))
             {
-                localDawn = false;
+                estimatedDawn = true;
                 fajr = StartTimes(method, day.AtLatitude(day.Latitude < 0 ? -rule.Latitude : rule.Latitude), isRamadan).Fajr;
             }
 
@@ -246,7 +250,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             for (int i = 0; i < 6; i++)
             {
                 times[(PrayerType)i] = fajr + DayTimes.Wrap(mecca[(PrayerType)i] - mecca.Fajr);
-                times.Estimated[i] = i > 0 || !localDawn;
+                times.Estimated[i] = i > 0 || estimatedDawn;
             }
             times.Sunset = times.Maghrib;
             return times;
@@ -273,15 +277,16 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 if (habit == null) continue;
                 if (habit.FixedClock.HasValue)
                 {
+                    // An adhan before the prayer's time is not valid.
+                    if (pair.Key == PrayerType.Dhuhr && start.Dhuhr >= habit.FixedClock.Value) continue;
                     adhan[pair.Key] = habit.FixedClock.Value;
-                    if (pair.Key == PrayerType.Dhuhr) // an adhan before the prayer's time is not valid
-                    {
-                        adhan.Dhuhr = Math.Max(adhan.Dhuhr, start.Dhuhr);
-                    }
+                    adhan.Estimated[(int)pair.Key] = false;
                     continue;
                 }
                 double anchor = habit.Anchor.HasValue ? start[habit.Anchor.Value] : start.Sunset;
-                if (!double.IsNaN(anchor)) adhan[pair.Key] = DayTimes.Wrap(anchor + habit.OffsetMinutes);
+                if (double.IsNaN(anchor)) continue;
+                adhan[pair.Key] = DayTimes.Wrap(anchor + habit.OffsetMinutes);
+                adhan.Estimated[(int)pair.Key] = start.Estimated[(int)(habit.Anchor ?? PrayerType.Maghrib)];
             }
             return adhan;
         }
@@ -301,7 +306,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
             }
             foreach (PrayerType prayer in new[] { PrayerType.Sunrise, PrayerType.Fajr })
             {
-                if (!DayTimes.IsBefore(times[prayer + 1], times[prayer])) continue;
+                if (DayTimes.Wrap(times[prayer + 1] - times[prayer]) <= LongestMorningGap) continue;
                 times[prayer] = times[prayer + 1];
                 times.MarkEstimated(prayer);
             }
