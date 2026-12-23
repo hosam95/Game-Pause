@@ -606,6 +606,18 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual("18:35", day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
         }
 
+        // events.compute: outside Montreal's seasons, where the sun does not reach the angle and the nearest season has no gap.
+        [Test]
+        public void MontrealsMethod_FarSouth_GivesEveryTime()
+        {
+            PrayerCity montreal = _database.FindCity("CA/montreal");
+            var place = new PrayerPlace(montreal, new GeographicCoordinates(-50, -73.6), LocalClock.Fixed(TimeSpan.FromHours(-5)));
+            PrayerDay day = new CityPrayerCalculator(_database, new PrayerSettings()).Calculate(new DateTime(2027, 1, 1), place);
+
+            Assert.AreEqual("01:31 03:50 12:03 16:18 20:09 22:25", string.Join(" ",
+                Enumerable.Range(0, 6).Select(i => day.GetLocalAdhan((PrayerType)i).ToString("HH:mm"))));
+        }
+
         // events.compute: a city's fixed clock times do not fit a place far away.
         [Test]
         public void MethodOfAFarCity_NoFixedAdhanBeforeItsTime()

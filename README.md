@@ -101,7 +101,7 @@ Its `DECISIONS.md` has the evidence for every method.
 ### Checked against the Python reference
 
 `Tools/build_reference.py` runs the dataset's own Python code and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
-compares the calculator with it. The code is release 1.0.1 with its corrections D-176 to D-181. They change default times only
+compares the calculator with it. The code is release 1.0.1 with its corrections D-176 to D-182. They change default times only
 in seven Russian cities, on a few days next to the polar days, and in Dakar, where Asr is a minute later on about 11 days a year.
 All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
 match to the minute, except 41 days with polar rules at made-up places, where Python gives times out of order (36; the other
