@@ -9,7 +9,7 @@ dataset's own Python code (build_reference.py). Needs Python 3.9+ and an up-to-d
 The file is JSON with one city, method or zone pattern per line, so a new release gives a readable diff.
   methods    parameters, high_latitude, adhan and polar, named as in the release (meta.event_method explains them)
   cities     [id, name, lat, lon, zone, method, basis, source, assumed, elevation_m]; numbers index the lists above them
-  countries  {iso2: [names]}; the release's name first, then other names in common use
+  countries  {iso2: name}
   zones      {name: pattern}; zone_patterns are ["first date", minutes from UTC at noon, ...] in turn
 """
 import datetime
@@ -22,20 +22,6 @@ FORMAT = 1
 ZONES_FROM, ZONES_TO = datetime.date(2020, 1, 1), datetime.date(2045, 12, 31)
 DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Unity", "Resources", "GamePause",
                            "world-prayer-methods.json")
-
-# Names in common use (geolocation services, older spellings) for countries that the UN list names formally
-ALIASES = {
-    "BN": ["Brunei"], "BO": ["Bolivia"], "BQ": ["Caribbean Netherlands", "Bonaire"], "BS": ["The Bahamas"], "CD": ["DR Congo", "Congo, The Democratic Republic of the", "Congo (Kinshasa)"],
-    "CG": ["Republic of the Congo", "Congo Republic", "Congo (Brazzaville)"], "CI": ["Ivory Coast"], "CV": ["Cape Verde"],
-    "CZ": ["Czech Republic"], "FK": ["Falkland Islands"], "FM": ["Micronesia", "Federated States of Micronesia"],
-    "GB": ["UK", "Great Britain"], "GM": ["The Gambia"], "HK": ["Hong Kong"], "IR": ["Iran"], "KP": ["North Korea"],
-    "KR": ["South Korea", "Korea"], "LA": ["Laos"], "MD": ["Moldova"], "MF": ["Saint Martin"], "MK": ["Macedonia"],
-    "MM": ["Burma"], "MO": ["Macao", "Macau"], "PS": ["Palestine", "Palestinian Territory", "Palestinian Territories"], "RU": ["Russia"],
-    "SH": ["Saint Helena, Ascension and Tristan da Cunha"], "ST": ["São Tomé and Príncipe"], "SX": ["Sint Maarten"], "SY": ["Syria"],
-    "SZ": ["Swaziland"], "TL": ["East Timor"], "TR": ["Turkey"], "TW": ["Taiwan"], "TZ": ["Tanzania"],
-    "US": ["United States", "USA"], "VA": ["Vatican City", "Vatican"], "VE": ["Venezuela"], "VI": ["U.S. Virgin Islands"],
-    "VN": ["Vietnam"], "WF": ["Wallis and Futuna"], "XK": ["Kosovo"], "NL": ["The Netherlands"],
-}
 
 num = lambda v: int(v) if isinstance(v, float) and v == int(v) else v
 dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
@@ -104,7 +90,7 @@ def main(argv):
         method = {"parameters": parameters(m["parameters"]), "high_latitude": night_rules(m["high_latitude"]),
                   "adhan": {k: v for k, v in m["adhan"].items() if v}, "polar": m["polar"]}
         method = {k: v for k, v in method.items() if v}
-        countries.setdefault(c["iso2"], [c["country"]] + ALIASES.get(c["iso2"], []))
+        countries.setdefault(c["iso2"], c["country"])
         assert c["city_id"].startswith(c["iso2"] + "/")
         cities.append([c["city_id"], c["city"], c["lat"], c["lon"], zone_index[c["tz"]], index(methods, dump(method)),
                        index(bases, m["basis"]), index(sources, dump([m["source"], m["source_name"]])),

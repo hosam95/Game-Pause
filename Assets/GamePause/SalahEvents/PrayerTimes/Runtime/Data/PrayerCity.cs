@@ -48,43 +48,20 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         public override string ToString() => $"{Name}, {Country}";
     }
 
-    /// <summary>How a place found its city.</summary>
-    public enum PlaceMatch
-    {
-        /// <summary>The nearest listed city of the player's country.</summary>
-        SameCountry,
-
-        /// <summary>The country is unknown or has no listed city: the nearest city in the player's time zone.</summary>
-        SameTimeZone,
-
-        /// <summary>Neither is known: the nearest city anywhere. The method may be another country's, so let the user confirm it.</summary>
-        NearestAnywhere
-    }
-
     /// <summary>Where to calculate, and whose method to use there.</summary>
     public sealed class PrayerPlace
     {
         /// <summary>The listed city whose method applies.</summary>
         public PrayerCity City { get; }
 
-        /// <summary>
-        /// The city's own coordinates near the city, because its mosques follow one timetable; the player's further away.
-        /// </summary>
         public GeographicCoordinates Coordinates { get; }
         public LocalClock Clock { get; }
-        public PlaceMatch Match { get; }
 
-        /// <summary>From the player to the city's listed point.</summary>
-        public double DistanceKm { get; }
-
-        public PrayerPlace(PrayerCity city, GeographicCoordinates coordinates, LocalClock clock,
-            PlaceMatch match = PlaceMatch.SameCountry, double distanceKm = 0)
+        public PrayerPlace(PrayerCity city, GeographicCoordinates coordinates, LocalClock clock)
         {
             City = city ?? throw new ArgumentNullException(nameof(city));
             Clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Coordinates = coordinates;
-            Match = match;
-            DistanceKm = distanceKm;
         }
     }
 }
