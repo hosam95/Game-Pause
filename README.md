@@ -99,7 +99,7 @@ Its `DECISIONS.md` has the evidence for every method.
 
 ### Checked against the Python reference
 
-`Tools/build_reference.py` runs the dataset's own Python code (1.0.1 with its correction D-176: a user's change touches only the prayer it names) and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
+`Tools/build_reference.py` runs the dataset's own Python code (1.0.1 with its corrections D-176 and D-177, which change no default time) and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
 compares the calculator with it. All 36,107 days (every city, every method through a year, polar rules, user settings; 2027–2036)
 match to the minute, except 41 days with polar rules at made-up places, where Python gives times out of order (36; the other
 four times match) or fails (5). The calculator gives six times in order there too.
@@ -186,8 +186,6 @@ the general `HighLatitudeRule` is used there (*provisional*).
 
 **Known limits**
 
-- Where sunset falls after midnight, Norway's calendar loses its 40 minutes between Maghrib and Isha, as in the dataset. No listed
-  city has this with its default settings.
 - `GetLocalAdhan` and `GetLocalStart` are an hour off for a time before the clock change on the day of the change; the UTC times are right.
 - On very short nights a city's Isha can fall after the next day's Fajr, for example in Tromsø in mid-May with the rule
   `ReferenceLatitude`. No listed city does this with its default settings. We know of no ruling, so it stays as in the dataset.

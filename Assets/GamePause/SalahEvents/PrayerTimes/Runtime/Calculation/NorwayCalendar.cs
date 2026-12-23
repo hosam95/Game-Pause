@@ -115,7 +115,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
 
             times.Dhuhr += monthDay >= 320 && monthDay <= 920 ? 10 : 5;
             if (!times.HasSunriseAndSunset) return times;
-            times.Maghrib += 5;
+            times.Maghrib = times.Dhuhr + DayTimes.Wrap(times.Maghrib - times.Dhuhr) + 5; // the sun can set after midnight
             if (times.Isha < times.Maghrib) times.Isha += DayTimes.Day;
             double fajrByAngle = times.Fajr, ishaByAngle = times.Isha;
 

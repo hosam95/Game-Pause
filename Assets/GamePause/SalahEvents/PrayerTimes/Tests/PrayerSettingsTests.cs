@@ -485,6 +485,20 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual(mwl.Write(), Polar(Oslo, new PrayerSettings { PolarRule = PolarEstimationRule.ReferenceLatitude }).Write());
         }
 
+        // events.compute with the rule "mwl": the sun sets after midnight, and Isha stays at least 40 minutes after Maghrib.
+        [TestCase("2027-05-17", "00:19", "00:59")]
+        [TestCase("2027-07-26", "00:28", "01:08")]
+        [TestCase("2027-07-27", "00:10", "00:50")]
+        public void Polar_TromsoWithSunsetAfterMidnight_KeepsFortyMinutesToIsha(string date, string maghrib, string isha)
+        {
+            var settings = new PrayerSettings { PolarRule = PolarEstimationRule.ReferenceLatitude };
+            PrayerDay day = new CityPrayerCalculator(_database, settings)
+                .Calculate(DateTime.Parse(date), _database.PlaceOf(_database.FindCity("NO/troms")));
+
+            Assert.AreEqual(maghrib, day.GetLocalAdhan(PrayerType.Maghrib).ToString("HH:mm"));
+            Assert.AreEqual(isha, day.GetLocalAdhan(PrayerType.Isha).ToString("HH:mm"));
+        }
+
         [Test]
         public void Polar_TheUsersChoiceWins()
         {
