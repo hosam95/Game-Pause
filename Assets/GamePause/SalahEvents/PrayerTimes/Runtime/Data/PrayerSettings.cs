@@ -59,7 +59,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Replaces the city's special rules for Asr.</summary>
         public AsrJuristicMethod? Asr;
 
-        /// <summary>Fajr and Isha on short nights, instead of the city's own rule or whole-day calendar.</summary>
+        /// <summary>Fajr and Isha on short nights, instead of the rule or whole-day calendar of the city or preset.</summary>
         public HighLatitudeRule? NightRule;
 
         /// <summary>

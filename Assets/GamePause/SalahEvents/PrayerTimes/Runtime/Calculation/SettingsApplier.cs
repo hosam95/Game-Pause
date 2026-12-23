@@ -44,6 +44,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
                 method.Changed.Add(PrayerType.Fajr);
                 if (method.IshaAngle.HasValue && !method.IshaMinutes.HasValue) method.Changed.Add(PrayerType.Isha);
             }
+            else if (settings.Preset.HasValue)
+            {
+                // Made here, so that it has the user's own angles.
+                method.Night = PresetMethods.CreateNightRules(PresetMethods.DefaultNightRule(settings.Preset.Value), method);
+                method.UserNight = method.Night;
+            }
             if (!settings.UseMosqueHabits) method.Habits.Clear();
             return method;
         }

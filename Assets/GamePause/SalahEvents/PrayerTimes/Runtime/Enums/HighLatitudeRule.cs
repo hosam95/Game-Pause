@@ -27,14 +27,14 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
 
         /// <summary>
         /// The limit is angle/60 of the night (PrayTimes.org). Used by AlAdhan, the accuracy reference.
-        /// No institutional ruling found. Default.
+        /// No institutional ruling found. Default of every preset but the Muslim World League's.
         /// </summary>
         AngleBased = 3,
 
         /// <summary>
         /// When Fajr or Isha is not reached, it takes the same fraction of the local night as at
         /// latitude 45° on the same meridian, counted from sunset and sunrise. Islamic Fiqh Council (Muslim World League), 9th session,
-        /// Rajab 1406 AH, decree 8, region 2.
+        /// Rajab 1406 AH, decree 8, region 2. Default of the preset <see cref="CalculationMethod.MuslimWorldLeague"/>.
         /// </summary>
         NightFractionAt45 = 4
     }

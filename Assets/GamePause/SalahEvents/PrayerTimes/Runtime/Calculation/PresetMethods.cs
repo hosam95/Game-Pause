@@ -11,6 +11,11 @@ namespace GamePause.SalahEvents.PrayerTimes.Calculation
 
         public static bool IsShia(CalculationMethod preset) => preset == CalculationMethod.Tehran || preset == CalculationMethod.Qom;
 
+        /// <summary>The Muslim World League has a decree of its own for short nights (1406 AH, decree 8). Owner's decision.</summary>
+        public static HighLatitudeRule DefaultNightRule(CalculationMethod preset) => preset == CalculationMethod.MuslimWorldLeague
+            ? HighLatitudeRule.NightFractionAt45
+            : HighLatitudeRule.AngleBased;
+
         public static PrayerMethod Create(CalculationMethod preset, MethodParameters values, AsrJuristicMethod asr,
             HighLatitudeRule nightRule, bool nearestPlaceForMissingAngles)
         {

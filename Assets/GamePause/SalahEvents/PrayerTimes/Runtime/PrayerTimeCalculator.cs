@@ -49,10 +49,11 @@ namespace GamePause.SalahEvents.PrayerTimes
         /// <summary>
         /// Creates a calculator using the angles of a predefined calculation method.
         /// </summary>
+        /// <param name="highLatitudeRule">Null takes the method's own: the League's decree for the Muslim World League, else AngleBased.</param>
         public PrayerTimeCalculator(
             CalculationMethod method,
             AsrJuristicMethod asrMethod = AsrJuristicMethod.Standard,
-            HighLatitudeRule highLatitudeRule = HighLatitudeRule.AngleBased,
+            HighLatitudeRule? highLatitudeRule = null,
             PrayerTimeAdjustments? adjustments = null,
             PolarEstimationRule polarEstimationRule = PolarEstimationRule.ReferenceLatitude,
             ShiaMarja shiaMarja = ShiaMarja.Khamenei)

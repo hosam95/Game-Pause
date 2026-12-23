@@ -644,6 +644,19 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.AreEqual(TimeSpan.FromMinutes(15), day.Adhan.Isha - day.Start.Isha);
         }
 
+        [TestCase(null)]
+        [TestCase(15.0)]
+        public void Preset_MuslimWorldLeague_UsesItsDecreeAlsoWithTheUsersAngle(double? fajrAngle)
+        {
+            Assert.AreEqual(Fajr(HighLatitudeRule.NightFractionAt45), Fajr(null));
+            Assert.AreNotEqual(Fajr(HighLatitudeRule.AngleBased), Fajr(null));
+
+            DateTime Fajr(HighLatitudeRule? rule) => new CityPrayerCalculator(_database, new PrayerSettings
+            {
+                Preset = CalculationMethod.MuslimWorldLeague, FajrAngle = fajrAngle, NightRule = rule
+            }).Calculate(new DateTime(2027, 6, 21), _database.PlaceOf(_database.FindCity(Helsinki))).Adhan.Fajr;
+        }
+
         // highlat.gap("ref_share"): Sistani and a custom nearest-place rule take the nearest latitude that has both, Khamenei 45.
         [Test]
         public void Preset_None_TakesTheLatitudeOfItsPolarRule()

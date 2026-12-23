@@ -22,7 +22,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         /// <summary>
         /// Muslim World League.
         /// Fajr: 18°, Isha: 17°
-        /// Used in: Europe, Far East, parts of USA
+        /// Used in: Europe, Far East, parts of USA. On short nights its own decree applies (<see cref="HighLatitudeRule.NightFractionAt45"/>).
         /// </summary>
         MuslimWorldLeague = 2,
         

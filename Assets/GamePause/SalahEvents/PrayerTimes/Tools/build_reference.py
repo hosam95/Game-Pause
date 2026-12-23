@@ -127,14 +127,15 @@ class Reference:
         place = self.cities[city_id]
         r = self.cities[settings.get("city", city_id)]["event_method"]
         if "preset" in settings:
-            if abs(place["lat"]) >= PRESET_MAX_LAT:
+            if abs(place["lat"]) >= PRESET_MAX_LAT and settings["preset"] != "MuslimWorldLeague":
                 return None
             fajr, isha, minutes = PRESETS[settings["preset"]]
             p = {"fajr_angle": fajr, "isha_angle": isha, "isha_interval_min": minutes,
                  "asr_school": r["parameters"]["asr_school"]}
             if settings["preset"] == "UmmAlQura":
                 p["seasonal"] = [{"name": "Ramadan", "isha_interval_min": 120}]
-            r = {"parameters": p, "high_latitude": None, "adhan": {}, "polar": "mwl"}
+            own = self.night_rule("NightFractionAt45", p) if settings["preset"] == "MuslimWorldLeague" else None
+            r = {"parameters": p, "high_latitude": own, "adhan": {}, "polar": "mwl"}
         user = {k: settings[k] for k in ("parameters", "minutes", "polar") if k in settings}
         if isinstance(user.get("polar"), dict) and user["polar"]["method"] == "mecca":  # its place is the fatwa's, not a setting
             user["polar"] = dict(user["polar"], mecca=self.events.polar_rules()["rules"]["egypt"]["mecca"])

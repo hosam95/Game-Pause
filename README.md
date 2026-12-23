@@ -103,7 +103,7 @@ Its `DECISIONS.md` has the evidence for every method.
 `Tools/build_reference.py` runs the dataset's own Python code and writes `Tests/Reference/reference_times.txt`; `ReferenceTests`
 compares the calculator with it. The code is release 1.0.1 with its corrections D-176 to D-184. They change default times only
 in seven Russian cities, on a few days next to the polar days, and in Dakar, where Asr is a minute later on about 11 days a year.
-All 36,401 days (every city, every method through a year, polar rules, user settings; 2027–2036)
+All 36,450 days (every city, every method through a year, polar rules, user settings; 2027–2036)
 match to the minute, except 36 days with polar rules at made-up places, where Python gives Fajr or sunrise out of order
 (the other four times match). The calculator gives six times in order there too.
 
@@ -148,8 +148,8 @@ The user, or a preset, can choose a `HighLatitudeRule` instead:
 
 | Rule | What it does | Source |
 |---|---|---|
-| `AngleBased` (default) | Limits Fajr/Isha to angle/60 of the night | PrayTimes.org; used by AlAdhan (our accuracy reference). No institutional ruling found. |
-| `NightFractionAt45` | Where the sun does not reach the angle, Fajr/Isha take the same fraction of the night as at 45° on the same meridian | Islamic Fiqh Council (MWL), 9th session, Rajab 1406 AH, decree 8, region 2 |
+| `AngleBased` (default, but for the Muslim World League preset) | Limits Fajr/Isha to angle/60 of the night | PrayTimes.org; used by AlAdhan (our accuracy reference). No institutional ruling found. |
+| `NightFractionAt45` (default of the Muslim World League preset) | Where the sun does not reach the angle, Fajr/Isha take the same fraction of the night as at 45° on the same meridian | Islamic Fiqh Council (MWL), 9th session, Rajab 1406 AH, decree 8, region 2 |
 | `SeventhOfNight` | Limits Fajr/Isha to 1/7 of the night | Hanafi authorities (Ashraf Ali Thanwi, Ibn ʿĀbidīn); Moonsighting Committee |
 | `MiddleOfNight` | Limits Fajr/Isha to half the night | Bulghār practice reported by Ibn ʿĀbidīn / al-Marjānī. No institutional ruling found. |
 | `None` | No limit. An unreached Fajr or Isha takes the same fraction of the night as at 45°, or as at the nearest latitude that has both when the polar rule looks for the nearest place | As `NightFractionAt45` |

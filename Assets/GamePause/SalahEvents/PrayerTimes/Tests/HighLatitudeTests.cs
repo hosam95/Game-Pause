@@ -53,7 +53,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         [Test]
         public void Calculate_ReykjavikSolsticeWithAngleBased_FajrAndIshaEstimatedAndInOrder()
         {
-            PrayerTimeCalculator calculator = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague);
+            PrayerTimeCalculator calculator = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, highLatitudeRule: HighLatitudeRule.AngleBased);
 
             DailyPrayerTimes times = calculator.Calculate(new DateTime(2026, 6, 21), Reykjavik);
 
@@ -67,7 +67,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
         {
             PrayerTimeCalculator nightFraction = new PrayerTimeCalculator(
                 CalculationMethod.MuslimWorldLeague, highLatitudeRule: HighLatitudeRule.NightFractionAt45);
-            PrayerTimeCalculator angleBased = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague);
+            PrayerTimeCalculator angleBased = new PrayerTimeCalculator(CalculationMethod.MuslimWorldLeague, highLatitudeRule: HighLatitudeRule.AngleBased);
             DateTime date = new DateTime(2026, 6, 21);
 
             DailyPrayerTimes times = nightFraction.Calculate(date, Reykjavik);
@@ -485,6 +485,16 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.IsFalse(sistani.Equals(makarem));
             Assert.AreEqual(HighLatitudeRule.AngleBased,
                 CalculationParameters.ForMethod(CalculationMethod.Tehran).HighLatitudeRule);
+        }
+
+        [Test]
+        public void DefaultNightRule_IsTheDecreeOnlyForTheMuslimWorldLeague([Values] CalculationMethod method)
+        {
+            HighLatitudeRule expected = method == CalculationMethod.MuslimWorldLeague ? HighLatitudeRule.NightFractionAt45 : HighLatitudeRule.AngleBased;
+
+            Assert.AreEqual(expected, new PrayerTimeCalculator(method).Parameters.HighLatitudeRule);
+            Assert.AreEqual(HighLatitudeRule.SeventhOfNight,
+                new PrayerTimeCalculator(method, highLatitudeRule: HighLatitudeRule.SeventhOfNight).Parameters.HighLatitudeRule);
         }
 
         // ----- Helpers -----

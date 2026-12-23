@@ -1,4 +1,5 @@
 using System;
+using GamePause.SalahEvents.PrayerTimes.Calculation;
 using GamePause.SalahEvents.PrayerTimes.Enums;
 using GamePause.SalahEvents.PrayerTimes.Methods;
 
@@ -23,11 +24,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Only used by the Shia methods (Tehran, Qom).</summary>
         public ShiaMarja ShiaMarja { get; }
         
+        /// <param name="highLatitudeRule">Null takes the method's own: the League's decree for the Muslim World League, else AngleBased.</param>
         public CalculationParameters(
             CalculationMethod method,
             MethodParameters methodParameters,
             AsrJuristicMethod asrMethod = AsrJuristicMethod.Standard,
-            HighLatitudeRule highLatitudeRule = HighLatitudeRule.AngleBased,
+            HighLatitudeRule? highLatitudeRule = null,
             PrayerTimeAdjustments? adjustments = null,
             PolarEstimationRule polarEstimationRule = PolarEstimationRule.ReferenceLatitude,
             ShiaMarja shiaMarja = ShiaMarja.Khamenei)
@@ -35,7 +37,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             Method = method;
             MethodParameters = methodParameters;
             AsrMethod = asrMethod;
-            HighLatitudeRule = highLatitudeRule;
+            HighLatitudeRule = highLatitudeRule ?? PresetMethods.DefaultNightRule(method);
             Adjustments = adjustments ?? PrayerTimeAdjustments.None;
             PolarEstimationRule = polarEstimationRule;
             ShiaMarja = shiaMarja;
@@ -44,11 +46,12 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>
         /// Creates parameters using the angles of a predefined calculation method.
         /// </summary>
+        /// <param name="highLatitudeRule">Null takes the method's own, as in the constructor.</param>
         /// <exception cref="ArgumentException">Thrown when the method is not supported.</exception>
         public static CalculationParameters ForMethod(
             CalculationMethod method,
             AsrJuristicMethod asrMethod = AsrJuristicMethod.Standard,
-            HighLatitudeRule highLatitudeRule = HighLatitudeRule.AngleBased,
+            HighLatitudeRule? highLatitudeRule = null,
             PrayerTimeAdjustments? adjustments = null,
             PolarEstimationRule polarEstimationRule = PolarEstimationRule.ReferenceLatitude,
             ShiaMarja shiaMarja = ShiaMarja.Khamenei)
