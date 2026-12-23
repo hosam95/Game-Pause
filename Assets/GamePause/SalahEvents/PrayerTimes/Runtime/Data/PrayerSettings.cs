@@ -61,7 +61,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
 
         /// <summary>
         /// The rule for days without sunrise or sunset, instead of the city's. Egypt and ShortDays also cover very short and
-        /// very long days, Diyanet the whole year from latitude 66°.
+        /// very long days, Diyanet the whole year from latitude 66° (a <see cref="Preset"/> alone changes none of its six times).
         /// </summary>
         public PolarEstimationRule? PolarRule;
 
