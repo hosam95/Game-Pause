@@ -165,65 +165,48 @@ or the `YEAR/STEP_DAYS/N_DATES` constants at the top of the script, then overwri
 
 ---
 
-## Accuracy results (baseline)
+## Accuracy results
 
-Verified identically in three environments: the Python mirror of the pipeline, a
-standalone .NET harness compiling the real module sources, and Unity 6000.2.10f1
-headless PlayMode (the numbers below are from the C# engine).
+From the C# engine with the World Prayer Methods sun formulas. The old column is the engine before them (NOAA formulas).
 
-### Overall (4,048 records, 24,288 comparisons)
-
-| Metric | Value |
-|---|---|
-| Within ±1 min | **93.56%** (22,724) |
-| Within ±2 min | **98.56%** (23,939) |
-| Within ±5 min | **99.93%** (24,270) |
-| Mean absolute error | **0.431 min** |
-| Max absolute error | **11 min** |
-| Invalid raw times (high-latitude clamp) | 326 |
-
-### Per prayer (diff = calculated − reference, minutes)
-
-| Prayer | n | mean | std | min | max | ±1% | ±2% |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Fajr | 4048 | 0.00 | 0.43 | −2 | 2 | 99.9% | 100.0% |
-| Sunrise | 4048 | −0.00 | 0.47 | −1 | 1 | 100.0% | 100.0% |
-| Dhuhr | 4048 | −0.01 | 0.29 | −1 | 1 | 100.0% | 100.0% |
-| Asr | 4048 | 0.02 | 1.10 | −8 | 11 | 92.8% | 96.5% |
-| Maghrib | 4048 | −0.01 | 1.09 | −3 | 3 | 83.0% | 97.6% |
-| Isha | 4048 | 0.01 | 1.09 | −4 | 5 | 85.7% | 97.3% |
+| Metric (4,048 records, 24,288 comparisons) | Old | Now |
+|---|---:|---:|
+| Within ±1 min | 93.56% | **97.84%** (23,763) |
+| Within ±2 min | 98.56% | **99.03%** |
+| Within ±5 min | 99.93% | **99.88%** |
+| Mean absolute error | 0.431 min | **0.141 min** |
+| Max absolute error | 11 min | **12 min** |
+| Fajr, Sunrise, Dhuhr, Maghrib, Isha | 83.0–100% within ±1 min | **Every one equal to the reference** |
+| Asr within ±1 min | 92.84% | **87.03%** |
 
 ### Per method
 
-| Method | n | mean\|d\| | ±1% | ±2% | max |
-|---|---:|---:|---:|---:|---:|
-| EgyptianAuthority | 1104 | 0.274 | 100.0% | 100.0% | 1 |
-| ISNA | 2208 | 0.585 | 92.2% | 100.0% | 2 |
-| Karachi | 1104 | 0.198 | 100.0% | 100.0% | 1 |
-| MuslimWorldLeague | 12144 | 0.518 | 90.3% | 97.3% | 11 |
-| MuslimsOfFrance | 1104 | 0.512 | 93.0% | 100.0% | 2 |
-| Qom | 1104 | 0.248 | 100.0% | 100.0% | 1 |
-| Russia | 1104 | 0.585 | 88.6% | 98.4% | 3 |
-| Singapore | 1104 | 0.124 | 99.5% | 100.0% | 2 |
-| Tehran | 1104 | 0.279 | 100.0% | 100.0% | 1 |
-| UmmAlQura | 2208 | 0.198 | 100.0% | 100.0% | 1 |
+| Method | mean\|d\| | ±1 min | max |
+|---|---:|---:|---:|
+| EgyptianAuthority | 0.074 | 100.0% | 1 |
+| ISNA | 0.077 | 100.0% | 2 |
+| Karachi | 0.077 | 100.0% | 1 |
+| MuslimWorldLeague | 0.184 | 96.5% | 12 |
+| MuslimsOfFrance | 0.128 | 97.9% | 2 |
+| Qom | 0.106 | 99.5% | 2 |
+| Russia | 0.214 | 94.3% | 4 |
+| Singapore | 0.073 | 100.0% | 1 |
+| Tehran | 0.106 | 99.5% | 2 |
+| UmmAlQura | 0.072 | 100.0% | 1 |
 
-### Outliers
+### Asr
 
-1,564 comparisons deviate by ≥2 minutes; only **33 exceed ±5 minutes**, and every one
-of them is **winter Asr (29× Reykjavik, 2× Helsinki) or winter Isha (2× Reykjavik)**
-under MuslimWorldLeague, on dates Jan–Feb and Nov–Dec. The maximum is +11 min
-(Reykjavik Asr, early January).
+Every remaining difference is an Asr, and Asr is further from AlAdhan than before. The evidence says that AlAdhan is the one that is
+off, so the formula stays as it is in World Prayer Methods:
 
-**Why:** the reference (PrayTimes family) evaluates the sun position with the
-USNO *approximation* (a truncated series) while the module under test uses the full
-NOAA formula, and the reference samples the sun at the *previous* iteration's time.
-At 64°N in winter the Asr shadow angle is very shallow, so those two algorithmic
-differences amplify into multi-minute deltas. This is a genuine, expected algorithmic
-delta — **not** a bug in the module. Every other city, method, and date combination
-is within ±3 minutes. Eight of the ten methods are 100% within ±2 minutes; the two
-exceptions are MuslimWorldLeague (97.3%) and Russia (98.4%), both driven by the
-winter high-latitude cases above.
+- **NASA/JPL agrees with this engine.** Against 1,272 records from the DE421 ephemeris (8 cities up to 63° N, both Asr schools, night
+  rule `None`), within ±1 min: Sunrise, Dhuhr, Asr and Maghrib 100%, Isha 99.1% (max 2), Fajr 98.7% (max 6). The file,
+  `prayer_times_dataset_jpl.json`, is on the branch `3-accuracy-test-more-data` and not in this folder yet.
+- **It is not a different definition of Asr.** The JPL file sets the shadow angle by the sun at noon, this engine by the sun at Asr.
+  In all these records that changes Asr by at most 0.4 min.
+- **AlAdhan's Asr fits an old position of the sun better.** With the sun of 24 hours earlier, 94.9% of its Asr times are within ±1 min;
+  with the sun at Asr, 85.3% (a simple formula, only for this comparison). That it uses an old position is our inference. It does not
+  explain the largest differences, up to 12 min in Reykjavik in winter, where the shadow angle is very shallow.
 
 ---
 
@@ -257,8 +240,7 @@ Assets/GamePause/SalahEvents/PrayerTimes/AccuracyTest/
   (`PrayerTimeCalculator.Calculate`) configured like the reference: the `AngleBased`
   high-latitude rule and the dataset's UmmAlQura Ramadan flag. Only reporting concerns
   (+30 s rounding, noon UTC offset) live in the engine, so the test measures the same
-  code the game uses; residual differences are the genuine USNO-approximation vs
-  full-NOAA algorithmic delta.
+  code the game uses.
 - **JsonUtility:** the model POCOs use public fields with exact JSON key names
   (no nullables, no dictionaries) to stay compatible with `JsonUtility`.
 - **`[Button]`:** Unity 6000.2.10f1 has no built-in `UnityEngine.Button` attribute;

@@ -141,5 +141,13 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             
             Assert.IsTrue(result.IsValid);
         }
+
+        [Test]
+        public void Validate_AnglesThatAreNotNumbers_ReturnsTwoErrors()
+        {
+            var parameters = new CalculationParameters(CalculationMethod.EgyptianAuthority, new MethodParameters(double.NaN, double.NaN));
+
+            Assert.AreEqual(2, _validator.Validate(parameters).Errors.Count);
+        }
     }
 }

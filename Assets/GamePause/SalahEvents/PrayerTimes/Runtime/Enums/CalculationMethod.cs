@@ -8,7 +8,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         /// <summary>
         /// Egyptian General Authority of Survey.
         /// Fajr: 19.5°, Isha: 17.5°
-        /// Used in: Africa, Syria, Lebanon, Malaysia
+        /// Used in: Egypt, Lebanon, parts of Nigeria
         /// </summary>
         EgyptianAuthority = 0,
         
@@ -22,27 +22,28 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         /// <summary>
         /// Muslim World League.
         /// Fajr: 18°, Isha: 17°
-        /// Used in: Europe, Far East, parts of USA
+        /// Used in: Europe, Far East, parts of USA. On short nights its own decree applies (<see cref="HighLatitudeRule.NightFractionAt45"/>).
         /// </summary>
         MuslimWorldLeague = 2,
         
         /// <summary>
         /// Islamic Society of North America.
         /// Fajr: 15°, Isha: 15°
-        /// Used in: North America (USA, Canada)
+        /// Used in: USA. For Canada the Fiqh Council of North America suggests 13° for both
+        /// (https://fiqhcouncil.org/the-suggested-calculation-method-for-fajr-and-isha/).
         /// </summary>
         ISNA = 3,
         
         /// <summary>
         /// University of Islamic Sciences, Karachi.
         /// Fajr: 18°, Isha: 18°
-        /// Used in: Pakistan, Bangladesh, India, Afghanistan
+        /// Used in: Pakistan, Bangladesh, India, Afghanistan. Its own timetable has the Hanafi Asr, which the caller must choose.
         /// </summary>
         Karachi = 4,
         
         /// <summary>
         /// Institute of Geophysics, University of Tehran.
-        /// Fajr: 17.7°, Isha: 14°, Maghrib: 4.5°
+        /// Fajr: 17.7°, Isha: 14°, Maghrib: 4.5°. The institute prints no Isha; 14° comes from PrayTimes.org.
         /// Used in: Iran
         /// </summary>
         Tehran = 5,
@@ -55,7 +56,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         Qom = 6,
         
         /// <summary>
-        /// Grand Mosque of Paris / Muslims of France.
+        /// Muslims of France (formerly UOIF). The Grand Mosque of Paris does not use these angles.
         /// Fajr: 12°, Isha: 12°
         /// Used in: France
         /// </summary>
@@ -64,7 +65,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Enums
         /// <summary>
         /// Spiritual Administration of Muslims of Russia.
         /// Fajr: 16°, Isha: 15°
-        /// Used in: Russia
+        /// Used in: calculators. The Muslim Administration of the Moscow Region printed these angles for 2020
+        /// (dummo.ru/files/praytime2020.pdf), but the 2026 Moscow tables of the board named here fit about 18° and 15°, so in
+        /// Russia the city's own method is closer.
         /// </summary>
         Russia = 8,
         

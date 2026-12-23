@@ -111,5 +111,16 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
             Assert.IsFalse(result.IsValid);
             Assert.AreEqual(2, result.Errors.Count);
         }
+
+        [Test]
+        public void Validate_NotANumber_ReturnsTwoErrors()
+        {
+            var coords = new GeographicCoordinates(double.NaN, double.NaN);
+
+            var result = _validator.Validate(coords);
+
+            Assert.IsFalse(result.IsValid);
+            Assert.AreEqual(2, result.Errors.Count);
+        }
     }
 }

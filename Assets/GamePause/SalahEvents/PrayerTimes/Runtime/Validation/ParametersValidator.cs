@@ -24,8 +24,8 @@ namespace GamePause.SalahEvents.PrayerTimes.Validation
             var errors = new System.Collections.Generic.List<string>();
             var methodParams = input.MethodParameters;
             
-            // Validate Fajr angle
-            if (methodParams.FajrAngle < MinFajrAngle || methodParams.FajrAngle > MaxFajrAngle)
+            // Validate Fajr angle; written so that NaN fails too
+            if (!(methodParams.FajrAngle >= MinFajrAngle && methodParams.FajrAngle <= MaxFajrAngle))
             {
                 errors.Add($"Fajr angle must be between {MinFajrAngle} and {MaxFajrAngle}. Got: {methodParams.FajrAngle}");
             }
@@ -42,7 +42,7 @@ namespace GamePause.SalahEvents.PrayerTimes.Validation
             else if (methodParams.IshaAngle.HasValue)
             {
                 var angle = methodParams.IshaAngle.Value;
-                if (angle < MinIshaAngle || angle > MaxIshaAngle)
+                if (!(angle >= MinIshaAngle && angle <= MaxIshaAngle))
                 {
                     errors.Add($"Isha angle must be between {MinIshaAngle} and {MaxIshaAngle}. Got: {angle}");
                 }

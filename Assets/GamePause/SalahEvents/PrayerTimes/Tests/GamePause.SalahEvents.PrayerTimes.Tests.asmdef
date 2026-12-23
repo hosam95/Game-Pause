@@ -1,7 +1,7 @@
 {
     "name": "GamePause.SalahEvents.PrayerTimes.Tests",
     "rootNamespace": "GamePause.SalahEvents.PrayerTimes.Tests",
-    "references": ["GamePause.SalahEvents.PrayerTimes", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["GamePause.SalahEvents.PrayerTimes", "GamePause.SalahEvents.PrayerTimes.Unity", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

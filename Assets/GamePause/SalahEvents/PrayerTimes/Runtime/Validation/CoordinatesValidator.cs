@@ -16,12 +16,13 @@ namespace GamePause.SalahEvents.PrayerTimes.Validation
         {
             var errors = new System.Collections.Generic.List<string>();
             
-            if (input.Latitude < MinLatitude || input.Latitude > MaxLatitude)
+            // Written so that NaN fails too.
+            if (!(input.Latitude >= MinLatitude && input.Latitude <= MaxLatitude))
             {
                 errors.Add($"Latitude must be between {MinLatitude} and {MaxLatitude}. Got: {input.Latitude}");
             }
             
-            if (input.Longitude < MinLongitude || input.Longitude > MaxLongitude)
+            if (!(input.Longitude >= MinLongitude && input.Longitude <= MaxLongitude))
             {
                 errors.Add($"Longitude must be between {MinLongitude} and {MaxLongitude}. Got: {input.Longitude}");
             }

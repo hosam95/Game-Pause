@@ -4,12 +4,12 @@ using GamePause.SalahEvents.PrayerTimes.Enums;
 namespace GamePause.SalahEvents.PrayerTimes.Methods
 {
     /// <summary>
-    /// Grand Mosque of Paris / Muslims of France calculation method.
+    /// Muslims of France (formerly UOIF) calculation method.
     /// </summary>
     public sealed class MuslimsOfFranceMethod : BaseCalculationMethod
     {
         public override CalculationMethod Method => CalculationMethod.MuslimsOfFrance;
-        public override string Name => "Muslims of France (Grand Mosque of Paris)";
+        public override string Name => "Muslims of France (formerly UOIF)";
         
         public override MethodParameters Parameters { get; } = new MethodParameters(
             fajrAngle: 12.0,
