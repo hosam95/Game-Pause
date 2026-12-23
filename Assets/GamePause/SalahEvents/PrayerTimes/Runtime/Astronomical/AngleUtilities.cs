@@ -36,6 +36,14 @@ namespace GamePause.SalahEvents.PrayerTimes.Astronomical
         }
 
         /// <summary>
+        /// Brings a value into [0, range), exactly as PrayTimes.org does.
+        /// </summary>
+        public static double Fix(double value, double range)
+        {
+            return value - range * Math.Floor(value / range);
+        }
+
+        /// <summary>
         /// Sine of an angle in degrees.
         /// </summary>
         public static double SinDegrees(double degrees)

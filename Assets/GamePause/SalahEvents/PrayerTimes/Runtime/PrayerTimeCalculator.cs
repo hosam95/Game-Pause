@@ -263,9 +263,6 @@ namespace GamePause.SalahEvents.PrayerTimes
 
             switch (Parameters.PolarEstimationRule)
             {
-                case PolarEstimationRule.Mecca:
-                    return ComputeDay(julianDay, MeccaLatitude, lon, isRamadan);
-
                 case PolarEstimationRule.NearestNormalLatitude:
                     return ComputeNearestLatitudeDay(julianDay, coordinates, isRamadan, requireNoCorrection: true);
 
