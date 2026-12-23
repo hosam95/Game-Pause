@@ -196,6 +196,9 @@ in a night of three hours, about 45 minutes. We keep that, because no body gives
 
 **Known limits**
 
+- `NightFractionAt45`, the default of the Muslim World League preset, starts and ends abruptly: on the first night that the sun does not
+  reach the angle, the time jumps. In London in 2027 Fajr moves by 97 minutes on 23 May and Isha by 109 on 15 July; in Oslo by up to
+  149. This is the decree as we read it. `AngleBased` changes by a few minutes a day.
 - `GetLocalAdhan` and `GetLocalStart` are an hour off for a time before the clock change on the day of the change; the UTC times are right.
 - On very short nights a city's Isha can fall after the next day's Fajr, for example in Tromsø in mid-May with the rule
   `ReferenceLatitude`. No listed city does this with its default settings. We know of no ruling, so it stays as in the dataset.
