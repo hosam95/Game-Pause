@@ -1,0 +1,16 @@
+{
+    "name": "GamePause.SalahEvents.UI.Model",
+    "rootNamespace": "GamePause.SalahEvents.UI",
+    "references": [
+        "GamePause.SalahEvents.PrayerTimes"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

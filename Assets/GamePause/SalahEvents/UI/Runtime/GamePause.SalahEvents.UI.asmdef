@@ -1,0 +1,29 @@
+{
+    "name": "GamePause.SalahEvents.UI",
+    "rootNamespace": "GamePause.SalahEvents.UI",
+    "references": [
+        "GamePause.SalahEvents.UI.Model",
+        "GamePause.SalahEvents",
+        "GamePause.SalahEvents.PrayerTimes",
+        "GamePause.SalahEvents.PrayerTimes.Unity",
+        "GamePause.Location",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "GAMEPAUSE_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

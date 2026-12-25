@@ -107,6 +107,29 @@ namespace GamePause.Location.Tests
             }
         }
 
+        [Test]
+        public void SavedManualLocation_IsNotReplacedOnStart()
+        {
+            string saved = PlayerPrefs.GetString(SavedLocationKey, null);
+            bool hadSaved = PlayerPrefs.HasKey(SavedLocationKey);
+            try
+            {
+                LocationPersistence.SaveLocation(new LocationData(30.0444, 31.2357, "Cairo", "Egypt", "Africa/Cairo", true, "EG"));
+                _manager.PersistenceSettings.EnablePersistence = true;
+
+                typeof(LocationManager).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_manager, null);
+
+                Assert.AreEqual(LocationFetchStatus.LoadedFromCache, _manager.Status); // a new search would be "Fetching"
+                Assert.AreEqual("EG", _manager.CurrentLocation.CountryCode);
+            }
+            finally
+            {
+                if (hadSaved) PlayerPrefs.SetString(SavedLocationKey, saved);
+                else PlayerPrefs.DeleteKey(SavedLocationKey);
+                PlayerPrefs.Save();
+            }
+        }
+
         private void Set(double latitude, double longitude, string countryCode, string timezone) =>
             _manager.SetManualLocationCoordinates(latitude, longitude, "", "", timezone, countryCode);
     }
