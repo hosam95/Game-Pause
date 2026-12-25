@@ -113,6 +113,106 @@ namespace GamePause.SalahEvents.PrayerTimes.Tests
 
         // ----- Places -----
 
+        // In the United States, but Tijuana in Mexico is nearer than San Diego
+        private static readonly GeographicCoordinates SanYsidro = new GeographicCoordinates(32.552, -117.043);
+        private static readonly GeographicCoordinates Mariehamn = new GeographicCoordinates(60.0973, 19.9348);
+
+        [TestCase("US", null, "US/san-diego", PlaceMatch.SameCountry)]
+        [TestCase("us", null, "US/san-diego", PlaceMatch.SameCountry)]
+        [TestCase("US", "America/Tijuana", "US/san-diego", PlaceMatch.SameCountry)]
+        [TestCase(null, "America/Los_Angeles", "US/san-diego", PlaceMatch.SameTimeZone)]
+        [TestCase("", "America/Tijuana", "MX/tijuana", PlaceMatch.SameTimeZone)]
+        [TestCase(null, null, "MX/tijuana", PlaceMatch.NearestAnywhere)]
+        [TestCase("", "", "MX/tijuana", PlaceMatch.NearestAnywhere)]
+        [TestCase("??", "Atlantic/Atlantis", "MX/tijuana", PlaceMatch.NearestAnywhere)]
+        public void FindPlace_AtABorder_UsesCountryThenZoneThenDistance(string country, string zone, string id, PlaceMatch match)
+        {
+            PrayerPlace place = _database.FindPlace(SanYsidro, country, zone);
+
+            Assert.AreEqual(id, place.City.Id);
+            Assert.AreEqual(match, place.Match);
+            Assert.IsNotNull(place.Clock);
+        }
+
+        [Test]
+        public void FindPlace_UnlistedCountry_UsesTheZoneThenTheNearestCity()
+        {
+            PrayerPlace sameZone = _database.FindPlace(Mariehamn, "AX", "Europe/Helsinki");
+            PrayerPlace nearest = _database.FindPlace(Mariehamn, "AX", "Europe/Mariehamn");
+
+            Assert.AreEqual("FI", sameZone.City.CountryCode);
+            Assert.AreEqual(PlaceMatch.SameTimeZone, sameZone.Match);
+            Assert.AreEqual(PlaceMatch.NearestAnywhere, nearest.Match);
+            Assert.AreEqual("Europe/Mariehamn", nearest.Clock.Name, "the player's own clock");
+        }
+
+        [TestCase(null, PlaceMatch.NearestAnywhere)]
+        [TestCase("US", PlaceMatch.SameCountry)]
+        public void FindPlace_PhoneThatKeepsItsHomeTime_IgnoresThatZone(string country, PlaceMatch match)
+        {
+            PrayerPlace place = _database.FindPlace(new GeographicCoordinates(40.7128, -74.006), country, "Europe/London");
+
+            Assert.AreEqual("US", place.City.CountryCode);
+            Assert.AreEqual(match, place.Match);
+            Assert.AreEqual("America/New_York", place.Clock.Name);
+        }
+
+        [Test]
+        public void FindPlace_NearTheCity_UsesTheCitysCoordinatesAndFurtherAwayThePlayers()
+        {
+            PrayerCity city = _database.FindCity("IS/reykjavik");
+            GeographicCoordinates near = NorthOf(city, 29), far = NorthOf(city, 31);
+
+            PrayerPlace nearPlace = _database.FindPlace(near, "IS"), farPlace = _database.FindPlace(far, "IS");
+
+            Assert.AreSame(city, nearPlace.City);
+            Assert.AreSame(city, farPlace.City);
+            Assert.AreEqual(city.Coordinates, nearPlace.Coordinates);
+            Assert.AreEqual(far, farPlace.Coordinates);
+            Assert.AreEqual(29, nearPlace.DistanceKm, 0.1);
+            Assert.AreEqual(31, farPlace.DistanceKm, 0.1);
+        }
+
+        private static GeographicCoordinates NorthOf(PrayerCity city, double km) =>
+            new GeographicCoordinates(city.Coordinates.Latitude + km / 111.195, city.Coordinates.Longitude);
+
+        [Test]
+        public void FindPlace_MidOcean_StillGivesAPlaceWithItsDistance()
+        {
+            PrayerPlace place = _database.FindPlace(new GeographicCoordinates(-48.9, -123.4)); // Point Nemo
+
+            Assert.IsNotNull(place.City);
+            Assert.Greater(place.DistanceKm, 2000);
+        }
+
+        [Test]
+        public void FindPlace_AcrossTheDateLine_MeasuresTheShortWay()
+        {
+            PrayerCity suva = _database.FindCity("FJ/suva");
+
+            Assert.Less(_database.FindPlace(new GeographicCoordinates(suva.Coordinates.Latitude, -179.9), "FJ").DistanceKm, 400);
+        }
+
+        [Test]
+        public void FindPlace_EveryListedCity_FindsItself()
+        {
+            foreach (PrayerCity city in _database.Cities)
+            {
+                PrayerPlace place = _database.FindPlace(city.Coordinates, city.CountryCode, city.TimeZoneName);
+                Assert.AreEqual(0, place.DistanceKm, 1e-6, city.Id);
+                Assert.AreEqual(city.TimeZoneName, place.Clock.Name, city.Id);
+            }
+        }
+
+        [TestCase(91, 0)]
+        [TestCase(0, -181)]
+        [TestCase(double.NaN, 0)]
+        [TestCase(0, double.PositiveInfinity)]
+        public void FindPlace_NotOnTheGlobe_ReturnsNull(double latitude, double longitude)
+        {
+            Assert.IsNull(_database.FindPlace(new GeographicCoordinates(latitude, longitude), "TR"));
+        }
+
         [Test]
         public void PlaceOf_City_IsTheCityItself()
         {

@@ -10,7 +10,7 @@ namespace GamePause.Location
     /// </summary>
     public class DesktopLocationProvider : ILocationProvider
     {
-        private const string IP_API_URL = "http://ip-api.com/json/?fields=status,message,country,city,lat,lon,timezone";
+        private const string IP_API_URL = "http://ip-api.com/json/?fields=status,message,country,countryCode,city,lat,lon,timezone";
         private const int REQUEST_TIMEOUT = 15;
 
         public LocationFetchStatus Status { get; private set; } = LocationFetchStatus.NotStarted;
@@ -88,7 +88,8 @@ namespace GamePause.Location
                         response.city,
                         response.country,
                         response.timezone,
-                        false
+                        false,
+                        response.countryCode
                     );
 
                     Status = LocationFetchStatus.Success;
@@ -118,6 +119,7 @@ namespace GamePause.Location
             public string status;
             public string message;
             public string country;
+            public string countryCode;
             public string city;
             public float lat;
             public float lon;

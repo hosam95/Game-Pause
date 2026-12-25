@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using GamePause.Debugging;
 using System.Collections.Generic;
@@ -48,6 +49,13 @@ namespace GamePause.Location
         private LocationProviderManager _providerManager;
         private bool _isInitialized;
         private int _currentRetryCount;
+        private LocationData _lastReported = LocationData.Invalid;
+
+        /// <summary>
+        /// Raised when the location is first known (saved, fetched or set by hand) and when it really changes: another country
+        /// or time zone, or a move of about 1 km. Whoever subscribes later must also read <see cref="CurrentLocation"/>.
+        /// </summary>
+        public event Action<LocationData> LocationChanged;
 
         #region Public Properties
 
@@ -183,7 +191,9 @@ namespace GamePause.Location
         /// <summary>
         /// Set location manually using coordinates
         /// </summary>
-        public void SetManualLocationCoordinates(double latitude, double longitude, string city = "", string country = "", string timezone = "")
+        /// <param name="timezone">IANA name of the place's zone, if known</param>
+        /// <param name="countryCode">ISO two-letter code, if known</param>
+        public void SetManualLocationCoordinates(double latitude, double longitude, string city = "", string country = "", string timezone = "", string countryCode = "")
         {
             if (!_isInitialized)
             {
@@ -192,7 +202,7 @@ namespace GamePause.Location
             }
 
             DebugLogger.Log($"<color=#00FF00>[LocationManager]</color> Setting manual coordinates: ({latitude:F4}, {longitude:F4})");
-            _providerManager.SetManualLocation(latitude, longitude, city, country, timezone);
+            _providerManager.SetManualLocation(latitude, longitude, city, country, timezone, countryCode);
         }
 
         /// <summary>
@@ -299,6 +309,19 @@ namespace GamePause.Location
             _currentRetryCount = 0; // Reset retry count on success
             string source = location.IsManuallySet ? "Manual" : "Auto";
             DebugLogger.Log($"<color=#00FF00>[LocationManager]</color> Location fetched successfully ({source})!\n{location}");
+
+            if (IsSamePlace(location, _lastReported)) return;
+            _lastReported = location;
+            LocationChanged?.Invoke(location);
+        }
+
+        /// <summary>GPS readings of one place differ by some metres.</summary>
+        private static bool IsSamePlace(LocationData a, LocationData b)
+        {
+            const double degrees = 0.01; // about 1 km
+            return a.IsValid == b.IsValid && a.CountryCode == b.CountryCode && a.Timezone == b.Timezone &&
+                   Math.Abs(a.Latitude - b.Latitude) < degrees &&
+                   Math.Abs(a.Longitude - b.Longitude) * Math.Cos(a.Latitude * Math.PI / 180) < degrees;
         }
 
         private void HandleLocationFetchFailed(string error)

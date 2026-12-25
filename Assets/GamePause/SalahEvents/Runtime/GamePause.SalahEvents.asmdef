@@ -1,0 +1,18 @@
+{
+    "name": "GamePause.SalahEvents",
+    "rootNamespace": "GamePause.SalahEvents",
+    "references": [
+        "GamePause.Location",
+        "GamePause.SalahEvents.PrayerTimes",
+        "GamePause.SalahEvents.PrayerTimes.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

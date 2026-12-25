@@ -2,13 +2,15 @@
 A Unity package for pausing games at scheduled events. Each kind of event is its own feature module.
 
 **Salah Events – Accurate Prayer Times for Unity** is the first feature: it calculates the adhan times
-that the local mosques use, for 1,537 cities, so a game can pause or react at each prayer.
+that the local mosques use, for 1,537 cities, so a game can pause or react at each prayer. It picks the city's method from the player's location.
 
 ## Layout
 
 ```
 Assets/GamePause/
 ├── SalahEvents/                    feature: prayer-time events
+│   ├── Runtime/          GamePause.SalahEvents      PrayerPlaceSelector: the city's method from the player's location
+│   ├── Tests/            GamePause.SalahEvents.Tests
 │   └── PrayerTimes/
 │       ├── Runtime/      GamePause.SalahEvents.PrayerTimes        pure C# (no UnityEngine): calculator + astronomy
 │       │   ├── CityPrayerCalculator.cs     entry point: Calculate(date, place) → PrayerDay, by the city's own method
@@ -29,13 +31,14 @@ Assets/GamePause/
 ├── Location/                       shared: where the player is
 │   ├── Runtime/          GamePause.Location         LocationManager (MonoBehaviour) + Data/Providers/Persistence
 │   ├── UI/               GamePause.Location.UI      ManualLocationUI (uGUI + TextMeshPro)
+│   ├── Tests/            GamePause.Location.Tests
 │   └── Editor/           GamePause.Location.Editor  LocationManager inspector
 └── Debugging/            GamePause.Debugging        shared: on-screen DebugLogger (TextMeshPro)
 ```
 
 Features live under `GamePause.<Feature>` and may use the shared modules. Dependencies point one way:
 `Location.UI → Location → Debugging`. `SalahEvents.PrayerTimes` depends on nothing;
-`SalahEvents.PrayerTimes.Unity` depends only on it.
+`SalahEvents.PrayerTimes.Unity` depends only on it. `SalahEvents` sits above these and `Location`.
 
 ## Prayer times by city
 
@@ -63,8 +66,29 @@ timetable (`OwnSource`), 1 has stated values (`Stated`), 635 use another source 
 only a regional convention, with **no evidence of what local mosques do** (`Convention`).
 
 For a place outside a listed city, pass its own coordinates and clock: `new PrayerPlace(city, coordinates, database.FindClock("Europe/Istanbul"))`.
-Choosing the city from the player's location is not part of the package yet. Use a city's method only near that city:
-seasonal rules follow its own hemisphere, and Norway's calendar fits only Norway.
+Use a city's method only near that city: seasonal rules follow its own hemisphere, and Norway's calendar fits only Norway.
+
+### Selected by location
+
+Add `PrayerPlaceSelector` to the GameObject with the `LocationManager`. It selects a city when the location is first known
+and again after a move:
+
+```csharp
+PrayerPlace place = selector.Current;                                    // null while the location is unknown or invalid
+selector.Changed += newPlace => { /* recalculate; newPlace may be null */ };
+var calculator = new CityPrayerCalculator(selector.Database, userSettings);
+```
+
+| `place.Match` | The city is the nearest listed one |
+|---|---|
+| `SameCountry` | in the player's country |
+| `SameTimeZone` | in the player's time zone, because the country is unknown or not listed. A zone without a city within 1,000 km is ignored. |
+| `NearestAnywhere` | of all. The method may be another country's. |
+
+`place.DistanceKm` is the distance to it; far away the method is only an estimate. Within 30 km the times are for the city's
+own point, because its mosques share one timetable; further away for the player's. Both distances are our choice.
+The selection never touches the user's `PrayerSettings`: a method chosen there stays in use after a move.
+The IP lookup gives the country. **GPS does not**, so phones match by time zone.
 
 **What the user can change** (`PrayerSettings`; the defaults change nothing):
 
