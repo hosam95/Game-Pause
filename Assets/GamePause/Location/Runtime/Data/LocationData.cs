@@ -12,17 +12,23 @@ namespace GamePause.Location
         public double Longitude;
         public string City;
         public string Country;
+
+        /// <summary>ISO 3166 two-letter code. Empty when unknown: GPS gives no country.</summary>
+        public string CountryCode;
+
+        /// <summary>IANA name such as "Europe/Istanbul". Empty when unknown.</summary>
         public string Timezone;
         public bool IsValid;
         public bool IsManuallySet;
         public long LastUpdateTimestamp;
 
-        public LocationData(double latitude, double longitude, string city = "", string country = "", string timezone = "", bool isManual = false)
+        public LocationData(double latitude, double longitude, string city = "", string country = "", string timezone = "", bool isManual = false, string countryCode = "")
         {
             Latitude = latitude;
             Longitude = longitude;
             City = city;
             Country = country;
+            CountryCode = countryCode;
             Timezone = timezone;
             IsValid = true;
             IsManuallySet = isManual;
@@ -35,6 +41,7 @@ namespace GamePause.Location
             Longitude = 0,
             City = "",
             Country = "",
+            CountryCode = "",
             Timezone = "",
             IsValid = false,
             IsManuallySet = false,

@@ -15,6 +15,18 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
     {
         private const int SupportedFormat = 1;
 
+        /// <summary>
+        /// Up to this distance a player gets the city's own coordinates: the mosques of one city follow one timetable.
+        /// The figure is this project's choice, not the dataset's.
+        /// </summary>
+        private const double SameTimetableKm = 30;
+
+        /// <summary>
+        /// If no city of a time zone is this near, the zone is not the player's: a phone that keeps its home time abroad.
+        /// The figure is this project's choice.
+        /// </summary>
+        private const double SameZoneKm = 1000;
+
         private readonly Dictionary<string, PrayerCity> _citiesById = new Dictionary<string, PrayerCity>(StringComparer.Ordinal);
         private readonly Dictionary<string, LocalClock> _clocks = new Dictionary<string, LocalClock>(StringComparer.Ordinal);
         private readonly Dictionary<string, PolarRule> _polarRules = new Dictionary<string, PolarRule>(StringComparer.Ordinal);
@@ -70,6 +82,55 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         {
             if (city == null) throw new ArgumentNullException(nameof(city));
             return new PrayerPlace(city, city.Coordinates, FindClock(city.TimeZoneName));
+        }
+
+        /// <summary>Finds the city whose method applies at a location: the nearest of the country, else of the time zone, else of all.</summary>
+        /// <param name="countryCode">ISO two-letter code. May be null.</param>
+        /// <param name="timeZoneName">IANA name of the player's zone. May be null.</param>
+        /// <returns>Null when the coordinates are not on the globe.</returns>
+        public PrayerPlace FindPlace(GeographicCoordinates coordinates, string countryCode = null, string timeZoneName = null)
+        {
+            if (!new CoordinatesValidator().Validate(coordinates).IsValid) return null;
+
+            LocalClock clock = FindClock(timeZoneName);
+            PrayerCity inZone = Nearest(coordinates, x => x.TimeZoneName == timeZoneName, out double zoneKm);
+            if (inZone != null && zoneKm > SameZoneKm)
+            {
+                inZone = null;
+                clock = null;
+            }
+
+            PlaceMatch match = PlaceMatch.SameCountry;
+            PrayerCity city = Nearest(coordinates, x => string.Equals(x.CountryCode, countryCode, StringComparison.OrdinalIgnoreCase), out double km);
+            if (city == null)
+            {
+                match = PlaceMatch.SameTimeZone;
+                city = inZone;
+                km = zoneKm;
+            }
+            if (city == null)
+            {
+                match = PlaceMatch.NearestAnywhere;
+                city = Nearest(coordinates, x => true, out km);
+            }
+            return new PrayerPlace(city, km <= SameTimetableKm ? city.Coordinates : coordinates,
+                clock ?? FindClock(city.TimeZoneName), match, km);
+        }
+
+        /// <returns>Null, and an infinite distance, when no city fits.</returns>
+        private PrayerCity Nearest(GeographicCoordinates from, Predicate<PrayerCity> fits, out double km)
+        {
+            PrayerCity nearest = null;
+            km = double.PositiveInfinity;
+            foreach (PrayerCity city in Cities)
+            {
+                if (!fits(city)) continue;
+                double distance = DistanceKm(from, city.Coordinates);
+                if (distance >= km) continue;
+                nearest = city;
+                km = distance;
+            }
+            return nearest;
         }
 
         /// <param name="timeZoneName">IANA name such as "Europe/Istanbul".</param>
@@ -189,6 +250,17 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
             }
             if (cities.Count == 0) throw new FormatException("The prayer method file has no cities.");
             Cities = cities.AsReadOnly();
+        }
+
+        /// <summary>Great-circle distance (haversine formula).</summary>
+        private static double DistanceKm(GeographicCoordinates a, GeographicCoordinates b)
+        {
+            const double radians = Math.PI / 180, earthDiameterKm = 12742;
+            double sinLatitude = Math.Sin((b.Latitude - a.Latitude) * radians / 2);
+            double sinLongitude = Math.Sin((b.Longitude - a.Longitude) * radians / 2);
+            double h = sinLatitude * sinLatitude +
+                       Math.Cos(a.Latitude * radians) * Math.Cos(b.Latitude * radians) * sinLongitude * sinLongitude;
+            return earthDiameterKm * Math.Asin(Math.Min(1, Math.Sqrt(h)));
         }
 
         private static int Index(object value)

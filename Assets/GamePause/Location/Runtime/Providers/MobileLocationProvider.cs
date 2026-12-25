@@ -177,6 +177,14 @@ namespace GamePause.Location
                     locationInfo = Input.location.lastData;
                 }
 
+                if (locationInfo.timestamp <= 0)
+                {
+                    // Without a reading the coordinates are 0, 0, which would count as a real place
+                    Input.location.Stop();
+                    HandleError("The location service gave no reading.", LocationFetchStatus.Failed);
+                    yield break;
+                }
+
                 CurrentLocation = new LocationData(
                     locationInfo.latitude,
                     locationInfo.longitude,

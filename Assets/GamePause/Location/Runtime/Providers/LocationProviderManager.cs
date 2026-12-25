@@ -156,9 +156,9 @@ namespace GamePause.Location
         /// <summary>
         /// Set location manually using coordinates
         /// </summary>
-        public void SetManualLocation(double latitude, double longitude, string city = "", string country = "", string timezone = "")
+        public void SetManualLocation(double latitude, double longitude, string city = "", string country = "", string timezone = "", string countryCode = "")
         {
-            _manualProvider.SetLocation(latitude, longitude, city, country, timezone);
+            _manualProvider.SetLocation(latitude, longitude, city, country, timezone, countryCode);
         }
 
         /// <summary>

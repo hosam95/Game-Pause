@@ -56,21 +56,22 @@ namespace GamePause.Location
                 return false;
             }
 
-            return SetLocation(city.Latitude, city.Longitude, cityName, countryName, city.Timezone);
+            return SetLocation(city.Latitude, city.Longitude, cityName, countryName, city.Timezone, country.Code);
         }
 
         /// <summary>
-        /// Set location using direct coordinates
+        /// Set location using direct coordinates. Without a timezone it stays empty: the device's may be far from this place.
         /// </summary>
-        public bool SetLocation(double latitude, double longitude, string city = "", string country = "", string timezone = "")
+        public bool SetLocation(double latitude, double longitude, string city = "", string country = "", string timezone = "", string countryCode = "")
         {
             CurrentLocation = new LocationData(
                 latitude,
                 longitude,
                 city,
                 country,
-                string.IsNullOrEmpty(timezone) ? GetSystemTimezone() : timezone,
-                true
+                timezone,
+                true,
+                countryCode
             );
 
             Status = LocationFetchStatus.Success;
@@ -87,18 +88,6 @@ namespace GamePause.Location
             {
                 CurrentLocation = location;
                 Status = LocationFetchStatus.Success;
-            }
-        }
-
-        private string GetSystemTimezone()
-        {
-            try
-            {
-                return TimeZoneInfo.Local.Id;
-            }
-            catch
-            {
-                return "";
             }
         }
     }
