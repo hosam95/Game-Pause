@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08534f22e5768aa4ab0070fb13050a00, type: 3}
+  m_Name: English
+  m_EditorClassIdentifier: GamePause.SalahEvents.UI::GamePause.SalahEvents.UI.PrayerScreenTexts
+  RightToLeft: 0
+  Texts:
+    TimeFormat: H:mm
+    DateFormat: dddd d MMMM
+    Culture: 
+    Title: Prayer times
+    MethodTitle: Choose another method
+    SettingsTitle: More settings
+    LocationTitle: Choose a city
+    Prayers:
+    - Fajr
+    - Sunrise
+    - Dhuhr
+    - Asr
+    - Maghrib
+    - Isha
+    CityAndCountry: '{0}, {1}'
+    NearCity: '{1} km from {0}'
+    ChangeTimes: Change prayer times
+    FromSource: 'Automatic, from: {0}'
+    FromEstimate: Automatic, by an estimate for the region
+    FromFarCity: Automatic, by the method of {0}
+    FromPlayer: 'Your choice: {0}'
+    Checked: Checked against a local timetable
+    SameCountry: From another source in the same country
+    Stated: From a local source, not checked against a timetable
+    Unverified: 'Not verified: we have nothing from local mosques'
+    FarAway: Not verified for your place
+    ShowReason: Why these times?
+    HideReason: Hide the reason
+    YouAreIn: You are in or near {0}.
+    YouAreFrom: You are {1} km from {0}, the nearest city in our list.
+    CheckedReason: 'The times follow: {0}. We compared them with its timetable.'
+    SameCountryReason: 'We found no timetable for {1} itself, so the times follow
+      another source of the country: {0}.'
+    StatedReason: 'The times follow: {0}. We had no timetable to compare them with.'
+    UnverifiedReason: We found no timetable from mosques in {1}. The times are an
+      estimate from what is usual in the region. Please compare them with your mosque.
+    ChangeLocation: Wrong place? Change location
+    SunDoesNotRise: The sun does not rise here today.
+    SunDoesNotSet: The sun does not set here today.
+    PolarRuleInUse: 'The times follow: {0}.'
+    ChangeRule: Change the rule
+    RamadanCalculated: Ramadan (calculated)
+    NoRamadanCalculated: Not Ramadan (calculated)
+    RamadanByPlayer: Ramadan (set by you)
+    NoRamadanByPlayer: Not Ramadan (set by you)
+    ChangeRamadan: Different where you are?
+    AutomaticTime: automatic {0}
+    MovedBadge: '{0} min'
+    SetToMosque: Set {0} to the time your mosque calls
+    SetSunrise: Set sunrise, the end of Fajr
+    MovedEveryDay: '{0} min, every day. Automatic is {1}.'
+    AutomaticIs: Automatic is {0}.
+    EarlierAsr: Earlier Asr
+    EarlierAsrWho: Shafi'i, Maliki, Hanbali
+    LaterAsr: Later Asr
+    LaterAsrWho: Hanafi
+    BigMove: That is a big change. It may fit today but not in another season. Try
+      another method.
+    BigMoveAsr: That is a big change. It may fit today but not in another season.
+      Check the two kinds of Asr above, or try another method.
+    SeeMethods: See other methods
+    Undo: Undo
+    Done: Done
+    TapToChange: Is one time different at your mosque? Select it.
+    SeveralWrong: Several times are wrong
+    YourChanges: Your changes
+    ReturnToAutomatic: Return to automatic
+    Undone: 'Undone: {0}'
+    BackToAutomatic: Back to automatic
+    ChangedMethod: 'Method: {0}'
+    ChangedMinutes: '{0} {1} min'
+    ChangedFajrAngle: "Fajr angle {0}\xB0"
+    ChangedIshaAngle: "Isha angle {0}\xB0"
+    ChangedIshaMinutes: Isha {0} min after Maghrib
+    ChangedNightRule: 'Short nights: {0}'
+    ChangedPolarRule: 'No sunrise or sunset: {0}'
+    ChangedMarja: 'Shia ruling: {0}'
+    ChangedHabits: Called when the time begins
+    ChangedRamadanOn: It is Ramadan
+    ChangedRamadanOff: It is not Ramadan
+    ChangedRamadanShift: 'Ramadan: {0}'
+    MethodHelp: 'Pick the one your mosque follows. The times stay for your place;
+      only the way to work them out changes. Under each: how today would differ from
+      automatic.'
+    Automatic: Automatic
+    AutomaticMethodDetail: The times chosen for your place
+    SearchMethod: Search a city or organisation
+    AsInCity: As in another city
+    AsOrganisation: As an organisation says
+    CityMethod: '{0}''s method'
+    NoFixedTimes: Times that mosques abroad fix by the clock are not copied to another
+      country.
+    SameTimesToday: Same times today
+    DifferentToday: '{0} min'
+    NothingFound: Nothing found.
+    MoreFound: '{0} more. Type to find them.'
+    SettingsHelp: You rarely need these. Automatic is right for most players.
+    ChangedBadge: Changed
+    RamadanHelp: In some cities Isha or Fajr is called at another time in Ramadan.
+    Ramadan: Ramadan
+    IsRamadan: It is Ramadan
+    IsNotRamadan: It is not
+    RamadanShiftHelp: Does it start on another day where you are?
+    AsCalculated: As calculated
+    DayLater: '{0} day later'
+    DaysLater: '{0} days later'
+    DayEarlier: '{0} day earlier'
+    DaysEarlier: '{0} days earlier'
+    WhenToCall: When to call
+    WhenMosquesCall: When mosques call (automatic)
+    WhenTimeBegins: As soon as the time begins
+    WhenToCallHelp: Some mosques call a little after the time begins, or at a fixed
+      clock time.
+    ExactValues: Exact values
+    ExactValuesHelp: Use these only if your mosque publishes them. The angle says
+      how far the sun is below the horizon.
+    Angle: Angle
+    MinutesAfterMaghrib: Minutes after Maghrib
+    Degrees: "{0}\xB0"
+    Minutes: '{0} min'
+    TodayTime: 'Today: {0} {1}'
+    TodayTimes: 'Today: {0}'
+    ShortNights: Short summer nights
+    ShortNightsHelp: In summer it may not get fully dark here. Then Fajr and Isha
+      need a rule.
+    AutomaticNightRule: The rule of your city's timetable or method.
+    NoSun: Days without sunrise or sunset
+    NoSunHelp: Religious bodies differ here. We do not say which is right.
+    AutomaticPolarRule: The Muslim World League's rule
+    NorwegianPolarRule: The joint Norwegian timetable
+    OwnNumbers: My own numbers
+    OwnNumbersDetail: For experts.
+    FromLatitude: From latitude
+    ShortestDay: Shortest day, hours
+    LongestDay: Longest day, hours
+    TimesOfLatitude: Take times from latitude
+    When: When
+    TimesFrom: Times from
+    WrongNumbers: 'These numbers cannot be used, so the last ones stay. Latitudes:
+      {0} to {1}. The shortest day must not be longer than the longest.'
+    ShiaRuling: Shia ruling
+    ShiaRulingHelp: Used on such days, unless you choose a rule above.
+    OnlyWhereNeeded: Rules for very short nights, and for days without a sunrise
+      or sunset, appear only in places that have them.
+    PolarOnlyWhereNeeded: Rules for days without a sunrise or sunset appear only
+      in places that have them.
+    AboutData: About the data
+    AboutDataHelp: It records what mosques do. It does not give religious rulings.
+    WhereAreYou: Where are you?
+    WhereAreYouHelp: Prayer times depend on your place. Until we know it, no prayer
+      will be called.
+    UseMyLocation: Use my location
+    Searching: "Looking for your location\u2026"
+    LocationFailed: We could not find your location. Please choose a city.
+    ChooseCity: Choose a city
+    SearchCity: Search a city or country
+    LocationHelp: Pick the nearest city in the list.
+    Organisations:
+    - Name: Egyptian General Authority of Survey
+      Detail: Egypt
+    - Name: Umm al-Qura University, Mecca
+      Detail: Saudi Arabia
+    - Name: Muslim World League
+      Detail: Used in parts of Europe and the Far East
+    - Name: Islamic Society of North America
+      Detail: USA
+    - Name: University of Islamic Sciences, Karachi
+      Detail: Pakistan, India, Bangladesh, Afghanistan
+    - Name: Institute of Geophysics, Tehran
+      Detail: Iran, Shia
+    - Name: Leva Institute, Qom
+      Detail: Shia
+    - Name: Muslims of France
+      Detail: France
+    - Name: Spiritual Administration of Muslims of Russia
+      Detail: Russia
+    - Name: Islamic Religious Council of Singapore
+      Detail: Singapore
+    NightRules:
+    - Name: No limit
+      Detail: Fajr and Isha can come very close together.
+    - Name: Half of the night
+      Detail: Reported historical practice in Bulghar.
+    - Name: One seventh of the night
+      Detail: Hanafi authorities; Moonsighting Committee.
+    - Name: Share of the night by angle
+      Detail: Limits Fajr and Isha to part of the night. From PrayTimes.org.
+    - Name: "Same share of the night as at latitude 45\xB0"
+      Detail: Muslim World League, Islamic Fiqh Council.
+    PolarMuslimWorldLeague:
+      Name: Muslim World League
+      Detail: "Uses the times of latitude 45\xB0, only on days without a sunrise
+        or sunset."
+    PolarSaudiCouncil:
+      Name: Saudi Council of Senior Scholars
+      Detail: Uses the nearest place where day and night are normal.
+    PolarEgypt:
+      Name: Dar al-Ifta of Egypt
+      Detail: Uses the gaps between Mecca's prayers. Also on very short and very
+        long days.
+    PolarDiyanet:
+      Name: Diyanet and the European Council for Fatwa
+      Detail: Uses Diyanet's calendar, all year in the far north.
+    PolarShortDays:
+      Name: "Latitude 45\xB0, also on very short days"
+      Detail: Not the rule of any religious body. Fits Murmansk's timetable best.
+    Marjas:
+    - Khamenei
+    - Sistani
+    - Makarem Shirazi
+    PolarConditions:
+    - No sunrise or sunset
+    - Also short and long days
+    - Every day
+    PolarSources:
+    - That latitude
+    - Nearest normal place
+    - Gaps between Mecca's prayers
+    - Diyanet's calendar
+    - Nearest place with day and night

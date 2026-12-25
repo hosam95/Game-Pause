@@ -1,0 +1,31 @@
+{
+    "name": "GamePause.SalahEvents.UI.Tests",
+    "rootNamespace": "GamePause.SalahEvents.UI.Tests",
+    "references": [
+        "GamePause.SalahEvents.UI.Model",
+        "GamePause.SalahEvents.UI",
+        "GamePause.SalahEvents",
+        "GamePause.Location",
+        "GamePause.SalahEvents.PrayerTimes",
+        "GamePause.SalahEvents.PrayerTimes.Unity",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cffa2331902357f4297d361b5ed84fa4, type: 3}
+  m_Name: Pixel Game
+  m_EditorClassIdentifier: GamePause.SalahEvents.UI::GamePause.SalahEvents.UI.PrayerScreenTheme
+  Backdrop: {r: 0, g: 0, b: 0, a: 0.55}
+  Panel: {r: 0.9254902, g: 0.84705883, b: 0.67058825, a: 1}
+  Text: {r: 0.22745098, g: 0.13333334, b: 0.09411765, a: 1}
+  SoftText: {r: 0.37254903, g: 0.2509804, b: 0.1882353, a: 1}
+  Line: {r: 0.22745098, g: 0.13333334, b: 0.09411765, a: 1}
+  Fill: {r: 0.8627451, g: 0.75686276, b: 0.53333336, a: 1}
+  Accent: {r: 0.47843137, g: 0.18431373, b: 0.11372549, a: 1}
+  OnAccent: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
+  Change: {r: 0.47843137, g: 0.0627451, b: 0.2509804, a: 1}
+  ChangeFill: {r: 0.9529412, g: 0.7411765, b: 0.6509804, a: 1}
+  Good: {r: 0.11372549, g: 0.30980393, b: 0.3882353, a: 1}
+  WarningFill: {r: 0.96862745, g: 0.8392157, b: 0.36078432, a: 1}
+  WarningIcon: {r: 0.7882353, g: 0.5411765, b: 0, a: 1}
+  OnWarningIcon: {r: 0.09019608, g: 0.09019608, b: 0.16862746, a: 1}
+  Rows: 0
+  PrayerColors:
+  - {r: 0.16862746, g: 0.16470589, b: 0.36862746, a: 1}
+  - {r: 0.9529412, g: 0.627451, b: 0.54901963, a: 1}
+  - {r: 0.56078434, g: 0.8156863, b: 0.9411765, a: 1}
+  - {r: 0.95686275, g: 0.8117647, b: 0.41960785, a: 1}
+  - {r: 0.72156864, g: 0.23921569, b: 0.14901961, a: 1}
+  - {r: 0.078431375, g: 0.08235294, b: 0.16862746, a: 1}
+  OnPrayerColors:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.09019608, g: 0.09019608, b: 0.16862746, a: 1}
+  - {r: 0.09019608, g: 0.09019608, b: 0.16862746, a: 1}
+  - {r: 0.09019608, g: 0.09019608, b: 0.16862746, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  StripWidth: 16
+  PanelImage: {fileID: 21300000, guid: dcd394bbc85d2044fbdde01b4bfa4139, type: 3}
+  ButtonImage: {fileID: 21300000, guid: fac47a04d12323b4bbb9ddb7c0c692aa, type: 3}
+  ButtonOutlineImage: {fileID: 21300000, guid: 4385580459a3ed64a84f76ba94f9b79f, type: 3}
+  CardImage: {fileID: 0}
+  BadgeImage: {fileID: 0}
+  ImagePixelsPerUnit: 0.5
+  PanelFrame: 4
+  Font: {fileID: 0}
+  TextScale: 1

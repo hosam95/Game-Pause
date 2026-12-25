@@ -42,6 +42,9 @@ namespace GamePause.SalahEvents.PrayerTimes.Data
         /// <summary>Values that no source states for this city: "fajr", "isha", "asr_school", "high_latitude".</summary>
         public IReadOnlyList<string> Assumed { get; internal set; } = Array.Empty<string>();
 
+        /// <summary>The city's own timetable gives the times on days without sunrise or sunset, not a rule.</summary>
+        public bool HasOwnPolarTimetable => Method.Polar == PolarRule.Source;
+
         /// <summary>The city's method, with its height.</summary>
         internal PrayerMethod Method { get; set; }
 

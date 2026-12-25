@@ -85,8 +85,8 @@ namespace GamePause.Location
                 {
                     DebugLogger.Log("<color=#00FF00>[LocationManager]</color> Loaded location from cache.");
                     
-                    // Check if we should also refresh the location
-                    if (!_providerManager.IsRateLimited())
+                    // Check if we should also refresh the location. One set by hand stays until the player asks for another.
+                    if (!CurrentLocation.IsManuallySet && !_providerManager.IsRateLimited())
                     {
                         DebugLogger.Log("<color=#00FF00>[LocationManager]</color> Refreshing location data...");
                         FetchLocation(false);

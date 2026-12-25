@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 544dd324154057d4d8e7f7d7eab29da5, type: 3}
+  m_Name: Default Parts
+  m_EditorClassIdentifier: GamePause.SalahEvents.UI::GamePause.SalahEvents.UI.PrayerScreenParts
+  PrayerRow: {fileID: 4988922313829242245, guid: 8d5acff11c0842749bfa35f33bf8eab4, type: 3}
+  SmallPrayerRow: {fileID: 890479946586807131, guid: 2b95e2afada42d64eacd06d18ffaf10a, type: 3}
+  Section: {fileID: 8327772684179551416, guid: 1c66b287e03013045b894dbf4251a87b, type: 3}
+  Rows: {fileID: 6077843610224161196, guid: eb343e2ce8e35ee4aa9937b473fafaee, type: 3}
+  Card: {fileID: 776523059412311500, guid: 25269f17ef333574888553ec9cdeb78c, type: 3}
+  WarningCard: {fileID: 8969338879488622615, guid: df7498cefe1501942bdd3a7db06ff286, type: 3}
+  ChangesCard: {fileID: 6718410414492567366, guid: d895d06ef5ce77741876d2644a35a77b, type: 3}
+  Line: {fileID: 8355005235602487088, guid: fe75882fe347a6c4a8922cb1836fdf5a, type: 3}
+  Heading: {fileID: 3519813351050907033, guid: ae33ed0c00ed27349b7730fde47a0dd8, type: 3}
+  BigHeading: {fileID: 321804590067270310, guid: 2028015b1486b09429acc4105046f7e8, type: 3}
+  Body: {fileID: 746193774261223561, guid: b6560a15474d8224988e5d33e349d6bb, type: 3}
+  Note: {fileID: 3528917027221360932, guid: b3f633e873b0c044da6b2f4379501dad, type: 3}
+  ChangedBadge: {fileID: 2255020237613811760, guid: 8a5517f0bac0e8c4185622641cb8f657, type: 3}
+  Notice: {fileID: 8216371285693117977, guid: 615a1402be829504f9e5f3d98b9b2cd5, type: 3}
+  MainButton: {fileID: 5594306565528619824, guid: c6e5a9f3afd79574f975b2b756145f5a, type: 3}
+  SecondButton: {fileID: 636770247089289778, guid: d788fe99436c2d94bb75e8d967d558a9, type: 3}
+  Link: {fileID: 5431323988677623992, guid: c8ae226346f08f5479423282987a6c6c, type: 3}
+  Choice: {fileID: 1529318159847159635, guid: 521ed10b46c3fad4b8d117b6c715b3b1, type: 3}
+  Segments: {fileID: 4808229943110959653, guid: 541ecc22635b5fa4dbd479304c443d40, type: 3}
+  Stepper: {fileID: 7050172309539164789, guid: ef869b0d1ad24dd4f91841053036d5f2, type: 3}
+  Search: {fileID: 6675177823371862754, guid: 32f23fb19e0cb6944b3350094105d3b9, type: 3}
+  Number: {fileID: 4379491512513260660, guid: fef528978d059734290f6bdc9744a7de, type: 3}

@@ -11,6 +11,13 @@ Assets/GamePause/
 ├── SalahEvents/                    feature: prayer-time events
 │   ├── Runtime/          GamePause.SalahEvents      PrayerPlaceSelector: the city's method from the player's location
 │   ├── Tests/            GamePause.SalahEvents.Tests
+│   ├── UI/                             optional: the screen where a player sees and changes the times (uGUI + TextMeshPro)
+│   │   ├── Prefabs/                    Prayer Times Screen, Prayer Times List, and the parts they are made of
+│   │   ├── Themes/                     Plain Light, Plain Dark, Sky, Pixel Game; the words (English); the list of parts
+│   │   ├── Demo/                       a scene with only a camera and the screen
+│   │   ├── Model/        GamePause.SalahEvents.UI.Model   pure C#: times, changes, undo, every sentence
+│   │   ├── Runtime/      GamePause.SalahEvents.UI         the screen
+│   │   └── Tests/        GamePause.SalahEvents.UI.Tests, …UI.PlayModeTests
 │   └── PrayerTimes/
 │       ├── Runtime/      GamePause.SalahEvents.PrayerTimes        pure C# (no UnityEngine): calculator + astronomy
 │       │   ├── CityPrayerCalculator.cs     entry point: Calculate(date, place) → PrayerDay, by the city's own method
@@ -23,7 +30,7 @@ Assets/GamePause/
 │       │   ├── Json/                       small JSON reader and writer
 │       │   ├── Methods/                    calculation-method presets + factory
 │       │   └── Validation/                 coordinate / parameter validators
-│       ├── Unity/        GamePause.SalahEvents.PrayerTimes.Unity  loads the method file
+│       ├── Unity/        GamePause.SalahEvents.PrayerTimes.Unity  loads the method file, saves the user's settings
 │       │   └── Resources/GamePause/world-prayer-methods.json          the methods of 1,537 cities
 │       ├── Tests/        GamePause.SalahEvents.PrayerTimes.Tests  EditMode unit tests + the Python reference times
 │       ├── Tools/                          Python scripts that make the method file and the reference times
@@ -38,7 +45,8 @@ Assets/GamePause/
 
 Features live under `GamePause.<Feature>` and may use the shared modules. Dependencies point one way:
 `Location.UI → Location → Debugging`. `SalahEvents.PrayerTimes` depends on nothing;
-`SalahEvents.PrayerTimes.Unity` depends only on it. `SalahEvents` sits above these and `Location`.
+`SalahEvents.PrayerTimes.Unity` depends only on it. `SalahEvents` sits above these and `Location`,
+and `SalahEvents.UI` above all. Nothing depends on the UI, so its folder can be deleted.
 
 ## Prayer times by city
 
@@ -102,7 +110,7 @@ The IP lookup gives the country. **GPS does not**, so phones match by time zone.
 | `Minutes` | Minutes added to single prayers at the end |
 | `Ramadan`, `RamadanShiftDays` | See below |
 
-`PrayerSettings.ToJson` / `FromJson` serialise them. The game saves the text itself.
+`PrayerSettings.ToJson` / `FromJson` serialise them. `PrayerSettingsStore` saves and loads them in `PlayerPrefs`; the screen uses it.
 
 **Ramadan** changes Isha or Fajr in some cities (120 instead of 90 minutes in Saudi Arabia, for example). It follows the
 calculated Umm al-Qura calendar. Countries announce it a day or two apart, so the user can shift it by up to two days
@@ -134,6 +142,28 @@ match to the minute, except 36 days with polar rules at made-up places, where Py
 Where the calculator differs from Python on purpose:
 
 - Fajr is never after sunrise, nor sunrise after Dhuhr. No listed city needs this with the default settings.
+
+## The prayer-time screen
+
+Drag `SalahEvents/UI/Prefabs/Prayer Times Screen` into a scene. It works alone: it uses the scene's `LocationManager`,
+`PrayerPlaceSelector` and `EventSystem`, or makes them. `Show()` and `Hide()` open and close it. The player sees today's times, how sure
+they are and why, moves one prayer to their mosque's time, picks another method, and can undo each change. It shows no notifications.
+After a journey the new city's times appear, and the player's changes stay on, marked.
+
+`Prayer Times List` is a small list for a game's own menu. Put it under any Canvas; its button opens the screen.
+
+| To change | Do this |
+|---|---|
+| Colours, images, font | Duplicate a theme in `UI/Themes` and put it in the prefab's `Theme` field |
+| Words, language, clock format | Duplicate `English`. `Right To Left` mirrors the screen; TextMeshPro does not join Arabic letters by itself. |
+| A row, button or card | Make a variant of its prefab and put it in a duplicate of `Default Parts` |
+| Everything | Build your own screen on `PrayerTimesSource.FindOrCreate().Model`; `PrayerTexts` has the sentences |
+
+To react to prayers with the player's changes in them, use the same model: `Model.Day` holds today's times and `Model.Changed` says when
+they change. A city chosen by hand stays after a restart. The credit that the data's licence asks for is at the end of "More settings";
+a screen of your own must show it too.
+
+Not tested on real phones yet.
 
 ## Prayer times by a preset
 
